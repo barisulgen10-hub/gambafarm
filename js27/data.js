@@ -56,7 +56,7 @@ export const B={
  cesme:{n:'Çeşme',k:'deco',w:3,h:3,lv:9,c:1500,d:'Hayvanlar %15 hızlı'}, heykel:{n:'Kaz heykeli',k:'deco',w:1,h:1,lv:8,b:15,d:'Paytak şerefine'}
 };
 // yeri değiştirilebilen ama satın alınmayan yapılar
-Object.assign(B,{y_ev:{n:'Çiftlik evi',k:'sabit',i:'ev',w:4.42,h:4.6},y_depo:{n:'Depo',k:'sabit',i:'ambar',w:4.1,h:4.1},y_pano:{n:'Sipariş panosu',k:'sabit',i:'siparis',w:1.9,h:.95},y_tezgah:{n:'Tezgâh',k:'sabit',i:'dukkan',w:2.75,h:1.42},y_paytak:{n:'Paytak\'ın evi',k:'sabit',i:'kazbuyuk',w:2.8,h:1.75}});
+Object.assign(B,{y_ev:{n:'Çiftlik evi',k:'sabit',i:'ev',w:4.42,h:4.6},y_depo:{n:'Depo',k:'sabit',i:'ambar',w:4.1,h:4.1},y_pano:{n:'Sipariş panosu',k:'sabit',i:'siparis',w:1.9,h:.95},y_tezgah:{n:'Tezgâh',k:'sabit',i:'dukkan',w:2.75,h:1.42},y_paytak:{n:'Paytak\'ın evi',k:'sabit',i:'kazbuyuk',w:2.8,h:1.75},y_komsu:{n:'Komşu evi',k:'sabit',i:'ev',w:3.46,h:3.5}});
 for(const k in B)B[k].id=k;
 export const TABS=[['Bina',['firin','degirmen','mandira','mutfak','tatlici','dokuma']],['Hayvan',['kumes','ahir','agil','kecilik']],['Tarla',['tarla','kovan','elma_agaci','incir_agaci']],['Süs',['cicek','cit','testi','bank','servi','ztree','fener','kuyu','semsiye','heykel','cesme']]];
 

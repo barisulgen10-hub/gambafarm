@@ -63,13 +63,13 @@ export function takeGift(i){const g=S.gifts.shift();if(!g)return;const h=g.o[i];
 export const C=1.2,footprint=(t,x,z)=>{const b=B[t];if(b.k=='sabit'){const f=FIX0[SI[t.slice(2)]];return{x0:f.x0+x*C,x1:f.x1+x*C,z0:f.z0+z*C,z1:f.z1+z*C}}return{x0:x*C,z0:z*C,x1:(x+b.w)*C,z1:(z+b.h)*C}};
 export const center=o=>{const b=B[o.t];if(b.k=='sabit'){const f=footprint(o.t,o.x,o.z);return[(f.x0+f.x1)/2,(f.z0+f.z1)/2]}return[(o.x+b.w/2)*C,(o.z+b.h/2)*C]};
 // ilk dördü (ev, depo, pano, tezgâh) taşınabilir; S.yer kaydırmayı kare olarak tutar
-const SB=['ev','depo','pano','tezgah','paytak'],SI={ev:0,depo:1,pano:2,tezgah:3,paytak:8};export const sabit=k=>({id:k,t:'y_'+k,x:S.yer[k]?.[0]||0,z:S.yer[k]?.[1]||0});
+const SB=['ev','depo','pano','tezgah','paytak','komsu'],SI={ev:0,depo:1,pano:2,tezgah:3,paytak:8,komsu:9};export const sabit=k=>({id:k,t:'y_'+k,x:S.yer[k]?.[0]||0,z:S.yer[k]?.[1]||0});
 export const yerler=()=>{S.yer??={};for(const k of SB){const o=sabit(k);FIX[SI[k]]=footprint(o.t,o.x,o.z)}
  // Paytak'ın evi ilk kez geliyor: yeri doluysa en yakın boşluğa kurulur
- if(!S.yer.paytak){let b=null,bd=1e9;for(let i=-14;i<26;i++)for(let j=-14;j<6;j++){const d=i*i+j*j;if(d<bd&&fits('y_paytak',i,j)){bd=d;b=[i,j]}}if(b){S.yer.paytak=b;const o=sabit('paytak');FIX[8]=footprint(o.t,...b)}}};
+ if(!S.yer.paytak){let b=null,bd=1e9;for(let i=-14;i<26;i++)for(let j=-14;j<6;j++){const d=i*i+j*j;if(d<bd&&fits('y_paytak',i,j)){bd=d;b=[i,j]}}if(b){S.yer.paytak=b;const o=sabit('paytak');FIX[8]=footprint(o.t,...b)}}if(!S.yer.komsu){let b=null,bd=1e9;for(let i=-14;i<26;i++)for(let j=-14;j<6;j++){const d=i*i+j*j;if(d<bd&&fits('y_komsu',i,j)){bd=d;b=[i,j]}}if(b){S.yer.komsu=b;const o=sabit('paytak');FIX[9]=footprint(o.t,...b)}}};
 // boyutlar değişti: eski çiftlikte üst üste gelen varsa bir kez en yakın boşluğa kaydırılır
 export function olcekle(){if(S.olcek)return;S.olcek=1;const yak=(t,x,z,id)=>{let b=null,bd=1e9;for(let i=-14;i<15;i++)for(let j=-14;j<15;j++){const d=i*i+j*j;if(d<bd&&fits(t,x+i,z+j,id)){bd=d;b=[x+i,z+j]}}return b},it=l=>l.forEach(o=>{if(fits(o.t,o.x,o.z,o.id))return;const b=yak(o.t,o.x,o.z,o.id);if(b)[o.x,o.z]=b});it(S.objs.filter(o=>B[o.t].k=='deco'));for(const k of SB){const o=sabit(k);if(fits(o.t,o.x,o.z))continue;const b=yak(o.t,o.x,o.z);if(b){S.yer={...S.yer,[k]:b};yerler()}}it(S.objs)}
-const FIX0=[{x0:-3.9,z0:-5.3,x1:1.4,z1:.2},{x0:3.1,z0:-4.72,x1:8,z1:.2},{x0:-6,z0:6.9,x1:-3.7,z1:8},{x0:-1.6,z0:7.8,x1:1.7,z1:9.5},{x0:-10.2,z0:-6.7,x1:-4.8,z1:-4},{x0:-13.5,z0:-30,x1:-8.5,z1:-25.3},{x0:13,z0:-28.5,x1:18,z1:-23.5},{x0:-2.8,z0:-43.6,x1:2.8,z1:-38.4},{x0:-9.5,z0:2.35,x1:-6.1,z1:4.45}];
+const FIX0=[{x0:-3.9,z0:-5.3,x1:1.4,z1:.2},{x0:3.1,z0:-4.72,x1:8,z1:.2},{x0:-6,z0:6.9,x1:-3.7,z1:8},{x0:-1.6,z0:7.8,x1:1.7,z1:9.5},{x0:-10.2,z0:-6.7,x1:-4.8,z1:-4},{x0:-13.5,z0:-30,x1:-8.5,z1:-25.3},{x0:13,z0:-28.5,x1:18,z1:-23.5},{x0:-2.8,z0:-43.6,x1:2.8,z1:-38.4},{x0:-9.5,z0:2.35,x1:-6.1,z1:4.45},{x0:12.5,z0:-4.35,x1:16.65,z1:-.15}];
 // yapıların altına denk gelen ağaçlar gizlenir (harita değişince eski çiftlikler bozulmasın)
 export const FIX=FIX0.map(f=>({...f}));
 export const fitTrees=()=>[...S.objs,...SB.map(sabit)].forEach(o=>{const f=footprint(o.t,o.x,o.z);TREES.forEach((q,i)=>{if(q[0]>f.x0-.5&&q[0]<f.x1+.5&&q[1]>f.z0-.5&&q[1]<f.z1+.5&&!S.cut.includes(i)){S.cut.push(i);emit('cut',i,1)}})});
@@ -146,3 +146,31 @@ export function gelis(){const z=S.zaman||0,T=now(),yok=T-z;if(tut()||!z||yok<5*M
 export const hazir=()=>{const T=now();let n=0;for(const o of S.objs){const b=B[o.t];if(o.c&&o.e<=T)n++;if(o.a)n+=o.a.filter(a=>a.e&&a.e<=T).length;if(b.k=='tree'&&(b.inf||o.l>0)&&o.e<=T)n++;if(o.d)n+=o.d.length+o.q.filter(q=>q.e<=T).length}return n+S.shop.filter(sold).length};
 export function tick(){const T=now();if(K.n&&T>K.t)kombEnd();for(const o of S.objs)if(o.q)while(o.q.length&&T>=o.q[0].e){o.d.push(o.q.shift().r);touch();emit('obj',o,'done')}
  fillOrders();if(!tut()){if(!S.nv)S.nv=T+M;if(T>=S.nv){S.nv=T+(S.lvl<8?.8+Math.random():2.5+Math.random()*3)*M;visitor()}}}
+
+// ---- yan komşu: sadece eksiğin olanı satar, sadece kendi ihtiyacını alır.
+// Denge: 1,5 katına satar, 1,05 katına alır; aldığını ona geri satamazsın; kısa sürede en çok 3 alışveriş.
+export const KOMSU={ad:'Nermin Teyze',hak:3,yenile:90,al:1.5,sat:1.05};
+const km=()=>S.km??={n:KOMSU.hak,t:now(),c:{},g:{},ist:[]};
+export function komsuHak(){const k=km(),T=now(),d=KOMSU.yenile*1000;if(k.n>=KOMSU.hak)k.t=T;while(k.n<KOMSU.hak&&T-k.t>=d){k.n++;k.t+=d}return{n:k.n,e:k.t+d}}
+// şu an gerçekten eksik olanlar: siparişler, ziyaretçiler, aç hayvanlar, sıradaki üretim görevi
+export function eksik(){const L=new Map(),e=(k,n)=>{const q=n-has(k);if(q>0&&IT[k].k!='mat')L.set(k,Math.max(L.get(k)||0,q))};
+ for(const o of S.objs)if(o.a){const n=o.a.filter(a=>!a.e).length;if(n)e(B[o.t].feed,n)}
+ for(const o of S.orders)if(!o.w)for(const k in o.in)e(k,o.in[k]);for(const v of S.vis)e(v.i,v.n);
+ const q=QUESTS[S.q.i];if(q?.k.startsWith('m:')&&qp()<q.n){const r=IT[q.k.slice(2)];for(const k in r.in)e(k,r.in[k])}
+ return[...L].map(([id,n])=>({id,n}))}
+const enc=k=>IT[k].k=='crop'?5:IT[k].k=='prod'?2:3;
+export function komsuSatar(){const k=km(),T=now();return eksik().filter(o=>!(k.c[o.id]>T)).slice(0,3).map(({id,n})=>{n=Math.min(n,enc(id));return{id,n,c:Math.ceil(IT[id].p*n*KOMSU.al)}})}
+export function komsudanAl(id){const o=komsuSatar().find(o=>o.id==id),k=km();if(!o)return'yok';if(komsuHak().n<1)return'hak';if(S.coins<o.c)return'para';if(room()<o.n)return'dolu';coins(-o.c);add(id,o.n);k.n--;k.c[id]=now()+(IT[id].k=='prod'?6:3)*M;k.g[id]=now()+30*M;stat('k');return'ok'}
+export function komsuIster(){const k=km(),T=now(),ek=new Set(eksik().map(q=>q.id));for(let i=0;i<3;i++){const o=k.ist[i];if(o&&(o.w?T<o.w:T<o.t&&!ek.has(o.i)))continue;const l=makeable().filter(q=>!ek.has(q.id)&&!(k.g[q.id]>T)&&!k.ist.some((p,j)=>j!=i&&p&&p.i==q.id));if(!l.length){k.ist[i]={w:T+M};continue}const q=rnd(l),n=q.k=='crop'?2+(Math.random()*4|0):1+(Math.random()*2|0);k.ist[i]={i:q.id,n,c:Math.max(1,Math.round(q.p*n*KOMSU.sat)),t:T+12*M};touch()}return k.ist}
+// siparişine lazım olanı satmadan önce uyarmak için
+export const lazim=(id,n)=>S.orders.some(o=>!o.w&&o.in[id]&&has(id)-n<o.in[id]&&has(id)>=o.in[id]);
+export function komsuyaSat(i){const k=km(),o=k.ist[i];if(!o||o.w||has(o.i)<o.n)return 0;add(o.i,-o.n);coins(o.c);xp(Math.max(1,Math.round(o.c/12)));k.ist[i]={w:now()+(100+Math.random()*100)*1000};stat('ks');return o.c}
+export const komsuBekler=()=>!tut()&&komsuIster().find(o=>!o.w&&has(o.i)>=o.n&&!lazim(o.i,o.n));
+
+// ---- düzenleme modu: oyuncunun döşediği ve sildiği taşlı yol
+export const YK=.6;const yKod=(x,z)=>(Math.round(x/YK)+100)*1000+Math.round(z/YK)+100;export const yYer=k=>[(Math.floor(k/1000)-100)*YK,(k%1000-100)*YK];
+export const yolum=()=>S.yol??={a:[],s:[]};
+const asfaltta=(x,z)=>YOL.some(p=>Math.hypot(p[0]-x,p[1]-z)<2);
+export function yolDose(x,z){if(!inside(x,z,.5)||z>10.3)return'disari';if(asfaltta(x,z))return'asfalt';const q=yolum(),k=yKod(x,z),[a,b]=yYer(k);const n=q.s.length;q.s=q.s.filter(c=>{const [u,v]=yYer(c);return Math.hypot(u-a,v-b)>1});if(q.a.includes(k))return n!=q.s.length?[a,b]:'';if(q.a.length>=1800)return'cok';q.a.push(k);touch();return[a,b]}
+export function yolSil(x,z,var1){if(!inside(x,z,.2))return'disari';const q=yolum(),k=yKod(x,z),[a,b]=yYer(k),n=q.a.length;q.a=q.a.filter(c=>{const [u,v]=yYer(c);return Math.hypot(u-a,v-b)>1});if(var1&&!q.s.includes(k))q.s.push(k);else if(n==q.a.length)return'';touch();return[a,b]}
+export const yolGeri=o=>{S.yol=o;touch()};

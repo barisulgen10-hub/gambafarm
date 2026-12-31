@@ -161,3 +161,15 @@ input,textarea{border:2px solid #b98546;box-shadow:inset 0 2px 5px #8a4a1e55,0 1
 #modal .rays{transform-origin:50% 38%}
 #placebar .big,#placebar small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#placebar .f1{min-width:0}#placebar small{line-height:16px}
 #locks button i{text-shadow:none!important}
+.kbos{text-align:center;padding:14px 10px;font-size:16px}.kbek{display:grid;place-items:center;min-height:128px;opacity:.75;text-align:center}
+
+/* düzenleme modu */
+.duzende .top,.duzende #quest,.duzende #talk,.duzende #bereket,.duzende #nav,.duzende #kombo,.duzende .side>*:not(#b-zoom):not(#b-don):not(#b-ilk){display:none!important}.duzende .side{top:calc(var(--t) + 62px)}
+.duzende #cv{outline:4px solid #ffb52e;outline-offset:-4px}
+#duzen{position:fixed;inset:0;z-index:21;pointer-events:none}#duzen button{pointer-events:auto}
+.dust{position:absolute;left:50%;top:calc(var(--t) + 8px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:linear-gradient(#24488c,#0f2453);border:2px solid #f0b93c;border-radius:15px;color:#fff;text-align:center;padding:5px 16px 5px;box-shadow:0 4px 10px #0005}.dust b{display:block;font-size:14.5px;line-height:17px}.dust span{font-size:12px;line-height:15px;color:#dfe8ff}
+.dalt{position:absolute;left:50%;bottom:calc(var(--b) + 10px);transform:translateX(-50%);display:flex;gap:5px;padding:7px 8px;background:linear-gradient(#1d3f80f0,#0d2350f2);border-radius:20px;box-shadow:0 0 0 1.5px #7a4308,0 0 0 3.5px #f7c044,0 0 0 4.5px #a86a14,0 6px 12px #0006}
+.dbt{width:62px;height:58px;border-radius:14px;color:#fff;font-size:11.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#ffffff14;border:2px solid transparent}.dbt.on{background:linear-gradient(#ffd273,#ee8c12);border-color:#fff6dc}.dbt.off{opacity:.4}.dbt.bit{background:linear-gradient(#a4dc52,#58a319);border-color:#e9ffc4}
+.duzende:has(#placebar:not([hidden])) .dalt{display:none}
+.duzende #toast{top:calc(var(--t) + 62px)!important}
+@media(max-width:350px){.dbt{width:54px;font-size:10.5px}}

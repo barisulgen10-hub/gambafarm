@@ -4,10 +4,10 @@ const geri=await Gm.recover();Gm.load();U.build();
 await W.yukle();try{W.init($('#cv'))}catch(e){$('#load').textContent='3D açılamadı. Tarayıcını güncelleyip yeniden dene.';throw e}
 const z0=Gm.S.zaman;Gm.tick();U.hud();U.menu();U.initDrag();let playing=0,ls=0;
 Gm.on('tap',k=>{if(!playing)return;dokun(k);U.hedefSon()});
-function dokun(k){const S=Gm.S;if(U.busy()){const t=U.trayOpen();U.close();if(!t||!(k.o||k.f||k.v))return}
+function dokun(k){const S=Gm.S;if(U.duzen()){const o=k.o||(k.y?Gm.sabit(k.y):null);if(U.duzen()=='tasi'&&o){sfx.pop();U.startPlace(o.t,o)}return}if(U.busy()){const t=U.trayOpen();U.close();if(!t||!(k.o||k.f||k.v))return}
  U.hedef(Gm.tut()||k.kutu||k.v?null:k.o||(k.y?Gm.sabit(k.y):null));
  if(k.kutu)return U.openBox(k.kutu);if(k.v){sfx.tap();return U.openVis(k.v)}if(k.f=='hero'){sfx.pop();return U.openChar(0)}if(k.f=='kaz'||k.f=='paytak'){sfx.kaz();return U.openPaytak(TIPS)}
- if(k.f=='depo'){sfx.tap();return U.openDepot()}if(k.f=='pano'){sfx.tap();return U.openOrders()}if(k.f=='tezgah'){sfx.tap();return U.openStand()}if(k.f=='ev'){sfx.tap();return U.toast(S.farm||'Çiftlik evi','ev')}
+ if(k.f=='komsu'){if(Gm.tut())return U.toast('Önce Paytak ile işleri bitir','kazbuyuk');sfx.tap();return U.openKomsu()}if(k.f=='depo'){sfx.tap();return U.openDepot()}if(k.f=='pano'){sfx.tap();return U.openOrders()}if(k.f=='tezgah'){sfx.tap();return U.openStand()}if(k.f=='ev'){sfx.tap();return U.toast(S.farm||'Çiftlik evi','ev')}
  if(k.o){const b=B[k.o.t];return b.k=='plot'?U.openPlot(k.o):b.k=='pen'?U.openPen(k.o):b.k=='mach'?(sfx.tap(),U.openMach(k.o)):b.k=='tree'?U.openTree(k.o):U.tapDeco(k.o)}
  if(k.tree!=null&&!Gm.tut()){const t=Gm.TREES[k.tree];if(Gm.inside(t[0],t[1],-.2)){sfx.tap();return U.openCut(k.tree)}}
  if(!Gm.inside(k.x,k.z,0)){const z=ZONES.find(z=>!S.zones.includes(z.id)&&Math.hypot(z.x-k.x,z.z-k.z)<z.r);if(z&&!Gm.tut()){sfx.tap();U.openZone(z)}return}W.heroTo(k.x,k.z,0)}
