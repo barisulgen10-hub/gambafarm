@@ -4,6 +4,7 @@ export const IT={
  havuc:{n:'Havuç',k:'crop',lv:4,t:10,p:10,xp:2}, domates:{n:'Domates',k:'crop',lv:5,t:15,p:13,xp:2},
  pancar:{n:'Pancar',k:'crop',lv:6,t:20,p:15,xp:3}, zeytin:{n:'Zeytin',k:'crop',lv:7,t:30,p:19,xp:3},
  cilek:{n:'Çilek',k:'crop',lv:9,t:45,p:24,xp:4}, pamuk:{n:'Pamuk',k:'crop',lv:11,t:60,p:28,xp:5}, biber:{n:'Biber',k:'crop',lv:12,t:90,p:36,xp:6},
+ lavanta:{n:'Lavanta',k:'crop',lv:3,t:480,p:85,xp:14}, karpuz:{n:'Karpuz',k:'crop',lv:5,t:180,p:55,xp:9},
  elma:{n:'Elma',k:'fruit',lv:6,p:22,xp:4}, incir:{n:'İncir',k:'fruit',lv:10,p:34,xp:6},
  bal:{n:'Bal',k:'fruit',lv:4,p:42,xp:6},
  yumurta:{n:'Yumurta',k:'anim',lv:1,p:18,xp:3}, sut:{n:'Süt',k:'anim',lv:5,p:34,xp:5}, yun:{n:'Yün',k:'anim',lv:10,p:62,xp:8}, kecisutu:{n:'Keçi sütü',k:'anim',lv:12,p:70,xp:9},
@@ -58,22 +59,24 @@ for(const k in B)B[k].id=k;
 export const TABS=[['Bina',['firin','degirmen','mandira','mutfak','tatlici','dokuma']],['Hayvan',['kumes','ahir','agil','kecilik']],['Tarla',['tarla','kovan','elma_agaci','incir_agaci']],['Süs',['cicek','cit','testi','bank','servi','ztree','fener','kuyu','semsiye','heykel','cesme']]];
 
 export const ZONES=[
- {id:'base',x:0,z:0,r:12.6},
- {id:'dogu',n:'Doğu çayırı',x:17.5,z:.5,r:8,lv:3,c:200},
- {id:'sutun',n:'Antik sütunlar',x:11,z:-16,r:8,lv:5,c:600},
- {id:'bati',n:'Batı zeytinliği',x:-18,z:0,r:8,lv:7,c:1300},
- {id:'tepe',n:'Değirmen tepesi',x:-6,z:-20.5,r:9,lv:8,c:2000},
- {id:'koy',n:'Kuzey köyü',x:8,z:-32,r:9.5,lv:11,c:4500},
- {id:'deniz',n:'Koy ve iskele',x:0,z:21,r:8,soon:1}
+ {id:'base',x:0,z:-3.5,r:19.5},
+ {id:'dogu',n:'Doğu çayırı',x:26.5,z:-2,r:9,lv:3,c:200},
+ {id:'sutun',n:'Antik sütunlar',x:15,z:-25,r:9,lv:5,c:600},
+ {id:'bati',n:'Batı zeytinliği',x:-26.5,z:-2,r:9,lv:7,c:1300},
+ {id:'tepe',n:'Değirmen tepesi',x:-11,z:-27,r:9,lv:8,c:2000},
+ {id:'koy',n:'Kuzey köyü',x:2,z:-39.5,r:9,lv:11,c:4500},
+ {id:'deniz',n:'Koy ve iskele',x:0,z:23,r:8,soon:1}
 ];
+// Arazi sınırı: simetrik olmayan, bulutsu çizgi. Hem çizimde hem yerleştirme kuralında aynısı kullanılır.
+export const kenar=(z,a)=>{const s=z.x*.37+z.z*.61+z.r;return z.r*(1.02+.075*Math.sin(a*2+s)+.055*Math.sin(a*3-s*1.7)+.035*Math.sin(a*5+s*2.3)+.02*Math.sin(a*8-s))};
 export const xpNeed=l=>Math.round(13*l**1.8+9);
 export const UPG=n=>({cap:n+25,need:Math.min(12,1+Math.round((n-25)/25))});
 
 // Görevler. İlk 8'i öğretici: bu sırada süreler kısalır.
 export const QUESTS=[
- {t:'Olgun buğdayları biç',d:'Tarlaya dokun, orağı sürükle',k:'h:bugday',n:6,i:'orak',pt:'tarla',xp:4,say:['Hoş geldin {ad}! Ben Paytak. Bu bostan bana emanetti, artık senin.','Buğdaylar olmuş! Tarlaya dokun, sonra orağı tutup tarlaların üstünde gezdir.']},
- {t:'Buğday ek',d:'Boş tarlaya dokun, tohumu sürükle',k:'p:bugday',n:6,i:'bugday',pt:'tarla',xp:4,say:['Ellerine sağlık! Bir tane ekersin, iki tane biçersin. Hadi tarlaları yeniden ekelim.']},
- {t:'Kümes kur',d:'Dükkânı aç, Hayvan bölümü',k:'b:kumes',n:1,i:'kumes',pt:'#n-kur',xp:5,free:'kumes',tab:1,say:['Bu çiftlik fazla sessiz. Kuzenlerim tavuklar gelsin! İlk kümes benden.']},
+ {t:'Olgun buğdayları biç',d:'Alttan orağı tut, tarlalarda gezdir',k:'h:bugday',n:6,i:'orak',pt:'tarla',xp:4,say:['Hoş geldin {ad}! Ben Paytak. Bu bostan bana emanetti, artık senin.','Buğdaylar olmuş! Tarlaya dokun. Alttan orağı tut, tarlaların üstünde gezdir.']},
+ {t:'Buğday ek',d:'Alttan buğdayı tut, tarlalara sürükle',k:'p:bugday',n:6,i:'bugday',pt:'tarla',xp:4,say:['Ellerine sağlık! Bir tane ekersin, iki tane biçersin. Hadi tarlaları yeniden ekelim.']},
+ {t:'Kümes kur',d:'Dükkânı aç, Hayvan bölümü',k:'b:kumes',n:1,i:'kumes',pt:'#n-kur',xp:5,free:'kumes',tab:1,say:['Bu çiftlik fazla sessiz. Kuzenlerim tavuklar gelsin! İlk kümes benden. Dükkândan tut, istediğin yere sürükle.']},
  {t:'Tavukları besle',d:'Kümese dokun, yemi sürükle',k:'f:tavuk',n:3,i:'yem',pt:'kumes',xp:5,say:['Karınları aç bunların. Kümese dokun, yemi tavuklara ver.']},
  {t:'3 yumurta topla',d:'Hazır olunca sepeti sürükle',k:'c:yumurta',n:3,i:'yumurta',pt:'kumes',xp:6,say:['Biraz bekle, yumurtalar geliyor. Hazır olunca sepetle topla.']},
  {t:'Fırın kur',d:'Dükkânı aç, Bina bölümü',k:'b:firin',n:1,i:'firin',pt:'#n-kur',xp:6,free:'firin',tab:0,say:['Bu buğdaydan mis gibi ekmek olur. Fırın da benden, alış bakalım.']},

@@ -1,14 +1,14 @@
 import * as T from '../vendor/three.min.js';
 const {RoundedBoxGeometry}=T;
-let seed=7;export const reseed=n=>{seed=n};let Q=[20,14,40,2];export const setQ=q=>{Q=q};export const LO=[7,5,6,0],MD=[12,8,14,1],HI=[20,14,40,2];
+let seed=7;export const reseed=n=>{seed=n};let Q=[20,14,40,2];export const setQ=q=>{Q=q};export const LO=[8,6,8,0],MD=[14,10,16,1],HI=[24,16,40,3];
 const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const mats={};const mat=c=>mats[c]??=new T.MeshStandardMaterial({color:c,roughness:.85,flatShading:false});
-const fm=c=>mats['f'+c]??=new T.MeshStandardMaterial({color:c,roughness:.9,flatShading:true});
+const fm=c=>mat(c);
 const M=(geo,m,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=o.receiveShadow=true;return o};
-const box=(c,w,h,d,x,y,z,rx,ry,rz)=>M(Q[3]?new RoundedBoxGeometry(w,h,d,Q[3],Math.min(w,h,d)*.12):new T.BoxGeometry(w,h,d),mat(c),x,y,z,rx,ry,rz);
+const box=(c,w,h,d,x,y,z,rx,ry,rz)=>M(Q[3]?new RoundedBoxGeometry(w,h,d,Q[3],Math.min(w,h,d)*.3):new T.BoxGeometry(w,h,d),mat(c),x,y,z,rx,ry,rz);
 const cyl=(c,r1,r2,h,x,y,z,rx,ry,rz,n=14)=>M(new T.CylinderGeometry(r1,r2,h,Math.min(n,Q[2])),mat(c),x,y,z,rx,ry,rz);
 const sph=(c,r,x,y,z,sx=1,sy=1,sz=1)=>{const o=M(new T.SphereGeometry(r,Q[0],Q[1]),mat(c),x,y,z);o.scale.set(sx,sy,sz);return o};
-const ico=(c,r,x,y,z,d=1)=>{const g=new T.IcosahedronGeometry(r,d);const p=g.attributes.position;const h={};for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>v.toFixed(2)).join();h[k]??=.88+R()*.24;p.setXYZ(i,p.getX(i)*h[k],p.getY(i)*h[k],p.getZ(i)*h[k])}g.computeVertexNormals();return M(g,fm(c),x,y,z)};
+const ico=(c,r,x,y,z,d=1)=>{const q=Math.max(8,Q[0]),g=new T.SphereGeometry(r,q,Math.ceil(q*.7)),p=g.attributes.position,a=R()*6,b=R()*6,e=R()*6;for(let i=0;i<p.count;i++){const X=p.getX(i)/r,Y=p.getY(i)/r,Z=p.getZ(i)/r,k=1+.07*Math.sin(X*2.6+a)+.07*Math.sin(Y*2.9+b)+.07*Math.sin(Z*2.7+e);p.setXYZ(i,p.getX(i)*k,p.getY(i)*k,p.getZ(i)*k)}return M(g,mat(c),x,y,z)};
 const G=(...a)=>{const g=new T.Group();a.flat().forEach(o=>o&&g.add(o));return g};
 const at=(g,x,z,s=1,ry=0,y=0)=>{g.position.set(x,y,z);g.scale.setScalar(s);g.rotation.y=ry;return g};
 function roof(c,w,h,d,x,y,z,c2){const s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(0,h);s.lineTo(w/2,0);s.lineTo(w/2-.18,-.12);s.lineTo(0,h-.22);s.lineTo(-w/2+.18,-.12);const g=new T.ExtrudeGeometry(s,{depth:d,bevelSize:.04,bevelThickness:.04,bevelSegments:1});
@@ -24,7 +24,7 @@ const corn=()=>{const g=G(cyl('#4d9b35',.06,.08,1.2,0,.6,0));for(let i=0;i<5;i++
 const cabbage=()=>G(sph('#6bbf59',.26,0,.18,0),sph('#93d67c',.2,.03,.3,.03),sph('#4ea347',.2,.2,.1,.1,1,.5,1),sph('#4ea347',.2,-.2,.1,.05,1,.5,1),sph('#4ea347',.2,0,.1,-.2,1,.5,1));
 const sprout=()=>G(sph('#7fce4d',.11,.08,.16,0,1.4,.5,.8),sph('#7fce4d',.11,-.08,.16,0,1.4,.5,.8));
 function plot(t,f){const g=G(box(t.soil,2.3,.22,2.3,0,.05,0));for(let i=0;i<3;i++)g.add(box(t.ridge,2,.16,.4,0,.17,(i-1)*.68));if(f)for(let i=0;i<3;i++)for(let j=0;j<3;j++)g.add(at(f(),(i-1)*.66,(j-1)*.68,.95,R()*6,.22));return g}
-function tree(t,k,th){const c=()=>t.leaf[R()*3|0];if(th=='c'&&k)return G(cyl(t.trunk,.13,.18,.7,0,.35,0),...[0,1,2,3].map(i=>M(new T.ConeGeometry(1.05-i*.23,1.1,9),fm(t.leaf[i%3]),0,1+i*.62,0,0,i)));
+function tree(t,k,th){const c=()=>t.leaf[R()*3|0];if(th=='c'&&k)return G(cyl(t.trunk,.13,.18,.7,0,.35,0),...[0,1,2,3].map(i=>M(new T.ConeGeometry(1.1-i*.23,1.15,Math.max(10,Q[0])),fm(t.leaf[i%3]),0,1+i*.62,0,0,i)));
  const g=G(cyl(t.trunk,.15,.24,1.3,0,.6,0,0,0,th=='b'?.18:0),ico(c(),.85,0,1.85,0),ico(c(),.62,.6,1.5,.2),ico(c(),.62,-.55,1.55,-.1),ico(c(),.6,.1,2.35,-.2));if(k&&th=='a')for(let i=0;i<8;i++)g.add(sph('#e8392c',.12,Math.cos(i*.9+.2)*.82,1.45+R()*.9,Math.sin(i*.9+.2)*.82));if(k&&th=='b')for(let i=0;i<9;i++)g.add(sph('#4b5a34',.08,Math.cos(i*.7)*.85,1.4+R()*.9,Math.sin(i*.7)*.85));return g}
 const win=(t,x,y,z,ry=0)=>{const g=G(box(t.trim,.82,.92,.1,0,0,0),box('#8fd3ee',.58,.68,.12,0,0,.02),box(t.trim,.07,.7,.14,0,0,.03),box(t.trim,.6,.07,.14,0,0,.03),box(t.door,.24,.9,.1,-.55,0,.03),box(t.door,.24,.9,.1,.55,0,.03),box('#9a6238',.9,.2,.24,0,-.6,.12),...[-.3,0,.3].map((q,i)=>sph(['#ff5d7a','#ffd84a','#ff5d7a'][i],.12,q,-.44,.16)));g.position.set(x,y,z);g.rotation.y=ry;return g};
 function house(t,th){const g=new T.Group();
@@ -115,6 +115,8 @@ const plants={
  cilek:r=>G(...[0,1,2,3].map(i=>sph(i%2?'#4d9b35':'#5fb540',.2,Math.cos(i*1.57)*.16,.14,Math.sin(i*1.57)*.16,1,.55,1)),...(r?[[.28,.16,.12],[-.14,.2,.28],[.05,.28,.14],[-.28,.16,-.05]].map(p=>sph('#ee2f45',.1,...p,1,1.25,1)):[sph('#fff',.07,.05,.27,.1),sph('#fff',.07,-.15,.24,.12)])),
  pamuk:r=>G(cyl('#7a5a3c',.03,.05,.8,0,.4,0),...[0,1,2,3].map(i=>sph('#5a9a3e',.17,Math.cos(i*1.57)*.2,.3+i*.1,Math.sin(i*1.57)*.2,1,.4,1)),...(r?[[.2,.62,.1],[-.18,.72,.05],[.02,.92,.05],[.05,.55,-.2]].map(p=>sph('#ffffff',.15,...p)):[])),
  biber:r=>G(cyl('#4d9b35',.03,.04,.6,0,.3,0),ico('#3f8f34',.28,0,.55,0,0),...(r?[[.24,.38,.12],[-.22,.42,.14],[.04,.4,.28],[0,.4,-.25]].map(p=>sph('#e0261f',.07,...p,1,2.3,1)):[]))};
+Object.assign(plants,{lavanta:r=>G(...[0,1,2,3,4].map(i=>{const x=(R()-.5)*.42,z=(R()-.5)*.42,t=(R()-.5)*.35;return G(cyl('#7fa35a',.022,.026,.55,x,.27,z,0,0,t),...(r?[0,1,2].map(j=>sph(j%2?'#a98be0':'#8d6bd1',.085-j*.014,x-t*(.5+j*.1),.55+j*.12,z,1,1.1,1)):[sph('#8fb56a',.05,x-t*.5,.56,z,1,1.6,1)]))}),sph('#86a864',.2,0,.1,0,1.2,.6,1.2)),
+ karpuz:r=>G(...[0,1,2,3].map(i=>sph(i%2?'#5a9e44':'#6fb555',.17,Math.cos(i*1.6)*.26,.1,Math.sin(i*1.6)*.26,1.2,.35,1)),...(r?[sph('#3f8f3a',.27,0,.25,0,1.15,.95,1),...[-.13,0,.13].map(x=>sph('#8fd06a',.268,x*.2,.252,x,1.155,.955,.16))]:[sph('#ffe27a',.07,.1,.18,.05)]))});
 const mini=(g,k)=>{g.scale.setScalar(k);return g};
 const jar=(c,lid)=>G(cyl(c,.38,.38,.72,0,.38,0,0,0,0,26),cyl('#fff6e2',.385,.385,.3,0,.36,0,0,0,0,26),cyl(lid,.36,.4,.18,0,.82,0,0,0,0,26));
 const plate=(...a)=>G(cyl('#ffffff',.85,.6,.12,0,.06,0,0,0,0,32),cyl('#e3f0f8',.66,.66,.04,0,.125,0,0,0,0,32),...a);
@@ -167,6 +169,8 @@ firin,mandira,kumes,dokuma,degirmen:()=>mill(TH.b),
  dondurma:()=>G(M(new T.ConeGeometry(.36,.9,20),mat('#e0a24e'),0,.3,0,Math.PI),sph('#ffffff',.38,-.14,.85,0),sph('#ffb3cc',.36,.2,.95,.05),sph('#fff3d8',.33,.02,1.25,0),sph('#ee2f45',.1,.02,1.6,0)),
  ahir,agil,kecilik,mutfak,tatlici,tavuk:hen,inek:cow,koyun,keci,elma_agaci:ft('#e8392c'),incir_agaci:ft('#6b3f7d'),
  tarla:()=>plot(TH.e,()=>plants.bugday(1)),cicek,bank,fener,kuyu,cesme,semsiye,heykel,testi,cit:citp,ztree:()=>olive(),servi:()=>cypress(),
+ lavanta:()=>G(...[-.4,-.2,0,.2,.4].map(a=>{const g=G(cyl('#7fa35a',.03,.035,.9,0,.45,0),...[0,1,2,3].map(j=>G(sph('#8d6bd1',.1-j*.012,-.06,.8+j*.15,0),sph('#a98be0',.1-j*.012,.06,.86+j*.15,0))));g.rotation.z=-a;return g}),box('#f2b7cf',.36,.15,.3,0,.32,0)),
+ karpuz:()=>G(sph('#3f8f3a',.6,-.15,.55,-.25,1.1,.95,1),...[-.35,-.12,.12,.35].map(x=>sph('#8fd06a',.6,-.15+x*.35,.555,-.25+Math.abs(x)*.1,.16,.955,1.005)),(()=>{const g=G(M(new T.CylinderGeometry(.52,.52,.2,30,1,false,0,Math.PI),mat('#3f8f3a'),0,0,0,Math.PI/2),M(new T.CylinderGeometry(.47,.47,.22,30,1,false,0,Math.PI),mat('#f4f7d8'),0,.0,0,Math.PI/2),M(new T.CylinderGeometry(.42,.42,.24,30,1,false,0,Math.PI),mat('#f0525a'),0,0,0,Math.PI/2),...[[.14,-.2],[.27,0],[.14,.2],[.1,0]].map(p=>sph('#2c201b',.032,p[0],p[1],.13,.8,1.3,.6)));g.rotation.z=-Math.PI/2;g.scale.setScalar(1.15);g.position.set(.35,.62,.6);return g})()),
  kovan:()=>{const g=G(...[[-.55,-.4],[.55,-.4],[-.55,.4],[.55,.4]].map(p=>box('#8b5a34',.12,.35,.12,p[0],.17,p[1])),box('#c98f52',1.4,.12,1.1,0,.38,0));[['#f2c23a',1.05],['#fff3d8',1],['#f2c23a',.95],['#fff3d8',.82],['#f2c23a',.6]].forEach(([c,w],i)=>g.add(cyl(c,w*.52,w*.58,.26,0,.56+i*.25,0,0,0,0,22)));g.add(sph('#f2c23a',.3,0,1.72,0,1,.6,1),M(new T.CylinderGeometry(.15,.15,.1,18),mat('#4a2a18'),0,.72,.58,Math.PI/2));for(const p of[[.75,1.3,.5],[-.7,1.65,.35],[.35,1.95,.55]])g.add(sph('#ffd21f',.1,...p,1.4,1,1),sph('#2c201b',.06,p[0]+.02,p[1],p[2],.6,1.75,1.75),sph('#ffffff',.08,p[0],p[1]+.12,p[2],.9,.5,1.2));return g},
  bal:()=>{const g=jar('#f5a623','#c98f52');g.add(sph('#ffd21f',.12,0,.36,.38,1,1.1,.4),sph('#ffcf4a',.09,.3,.72,.2,.7,1.6,.7));return g},
  balkaymak:()=>plate(sph('#fffdf6',.42,-.12,.25,0,1.15,.55,1),sph('#fffdf6',.3,.25,.22,.2,1.1,.5,1),sph('#f5a623',.33,-.1,.42,0,1.2,.35,1),sph('#f5a623',.13,.2,.33,.3,.8,.5,1.4),sph('#7fae3a',.06,-.2,.54,.08),sph('#7fae3a',.06,.03,.54,-.05)),
