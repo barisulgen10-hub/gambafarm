@@ -3,7 +3,7 @@ import * as Gm from './game.js';
 import {B,ZONES,IT,ETKI,AYAR,kenar} from './data.js';
 const {T,TH,G,at,box,cyl,sph,ico,mat,M}=X;
 // ---- hazır 3D modeller (Blender'dan, gölgesi içine işlenmiş). Yüklenemezse eski çizim kullanılır.
-let LIB=null,LB;export async function yukle(){try{const d=await fetch('assets/m/veri-21.json').then(r=>r.json()),t=atob(d.b.join('')),u=new Uint8Array(t.length);for(let i=0;i<u.length;i++)u[i]=t.charCodeAt(i);LB=u.buffer;LIB=d.j}catch(e){LIB=null}}
+let LIB=null,LB;export async function yukle(){try{const d=await fetch('assets/m/veri-22.json').then(r=>r.json()),t=atob(d.b.join('')),u=new Uint8Array(t.length);for(let i=0;i<u.length;i++)u[i]=t.charCodeAt(i);LB=u.buffer;LIB=d.j}catch(e){LIB=null}}
 const AD={ev:{b:'ev'},ev2:{b:'ev'},ambar:{b:'ambar',a:'ahir',c:'depo'},barn2:{b:'depo',a:'ahir',c:'depo'},barn3:{b:'ahir',a:'depo',c:'ambar'},pano:'siparis',tezgah:'dukkan',kamyon:'kamyonb',paytak:'paytakev',mb:'dg',mbl:'dgb',tr0:{b:'tr0'},tr1:{b:'tr1'},tr2:{b:'tr2'},elma_agacir:'elma_agaci',elma_agacig:'elma_agaci0',incir_agacir:'incir_agaci',incir_agacig:'incir_agaci0',antavuk:'tavuk',aninek:'inek',ankoyun:'koyun',ankeci:'keci'};
 const BOY={ev:1.12,ambar:1.12,tezgah:1.12,kovan:1.1,kaz:1.12,tr2:1.05,elma_agacir:1.1,elma_agacig:1.1,incir_agacir:1.1,incir_agacig:1.1,cicek:1.15,soil:1};
 function hazir(k,f){let n=AD[k]??k;if(typeof n=='object')n=n[th.h];const d=LIB?.[n];if(!d)return null;
@@ -152,9 +152,13 @@ function path(ax,az,bx,bz){const C=.75,W0=120,k=(i,j)=>(i+60)*W0+j+80,c=v=>Math.
   for(const [u,v] of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const I=i+u,J=j+v;if(Math.abs(I)>58||J<-58||J>13)continue;const q=k(I,J);if(kap.has(q))continue;if(!cik&&(solid(I,J)||(u&&v&&(solid(i+u,j)||solid(i,j+v)))))continue;const G2=g.get(K)+(u&&v?1.414:1)+(solid(I,J)?3:yakin(I,J)?.9:0);if(G2<(g.get(q)??1e9)){g.set(q,G2);pr.set(q,[i,j]);it([G2+H(I,J),I,J])}}}
  let o=[],q=best;while(q){o.push([q[0]*C,q[1]*C]);q=pr.get(k(...q))}o.reverse();if(!engel(bx,bz)&&bd<1)o.push([bx,bz]);if(icerde)return o.slice(1);const r2=[];let p=[ax,az],i=0;while(i<o.length){let j=o.length-1;while(j>i&&!acik(p[0],p[1],...o[j]))j--;r2.push(o[j]);p=o[j];i=j+1}return r2}
 export function heroTo(x,z,work=.9){hero.walk=path(hero.position.x,hero.position.z,x,z);const f=()=>{hero.work=work;hero.dir=Math.atan2(x-hero.position.x,z-hero.position.z)};if(hero.walk.length)hero.cb=f;else f()}
-const yolTazele=()=>{engSil();for(const g of[hero,...vis.values()]){if(!g)continue;if(engel(g.position.x,g.position.z,.05)&&!g.walk.length){const [x,z]=bosYer(g.position.x,g.position.z);g.walk=[[x,z]]}else if(g.walk.length){const e=g.walk.at(-1),w=path(g.position.x,g.position.z,...e);if(w.length)g.walk=w}}};Gm.on('yer',yolTazele);Gm.on('obj',(o,e)=>{if(e=='new'||e=='move')yolTazele()});
+const yolTazele=()=>{engSil();if(goose)goose.walk=[];for(const g of[hero,...vis.values()]){if(!g)continue;if(engel(g.position.x,g.position.z,.05)&&!g.walk.length){const [x,z]=bosYer(g.position.x,g.position.z);g.walk=[[x,z]]}else if(g.walk.length){const e=g.walk.at(-1),w=path(g.position.x,g.position.z,...e);if(w.length)g.walk=w}}};Gm.on('yer',yolTazele);Gm.on('obj',(o,e)=>{if(e=='new'||e=='move')yolTazele()});
 Gm.on('vis',(v,m)=>{if(m=='in')addVis(v);else{const g=vis.get(v.id);if(g){g.bub&&(g.bub.visible=false);g.walk=path(g.position.x,g.position.z,...kapi());g.cb=()=>{scene.remove(g);freeP(g);vis.delete(v.id)}}}});
 // komşuların geldiği yer: kamyon yolunun köy tarafı
+// Paytak: evinin çevresinde gezer, komşular gibi yapıların etrafından dolaşır
+export function kazYuru(dt,T0=0){const g=goose;if(!g)return;g.walk??=[];const x=g.position.x,z=g.position.z;if(engel(x,z,0)){const [a,c]=bosYer(x,z);g.position.x=a;g.position.z=c;g.walk=[];puff(a,c,'#ffffff',6);return}
+ if(g.walk.length){const [a,c]=g.walk[0],dx=a-x,dz=c-z,d=Math.hypot(dx,dz),s=1.1*dt;if(d<=s){g.position.x=a;g.position.z=c;g.walk.shift()}else{const nx=x+dx/d*s,nz=z+dz/d*s;if(engel(nx,nz,0)){g.walk=[];g.w=.4}else{g.position.x=nx;g.position.z=nz}}if(d>.01){const q=Math.atan2(dx,dz)-g.rotation.y;g.rotation.y+=Math.atan2(Math.sin(q),Math.cos(q))*Math.min(1,dt*6)}g.rotation.z=Math.sin(T0*11)*.09;return}
+ g.rotation.z*=.9;g.w-=dt;if(g.w<0){g.w=2+Math.random()*5;const [gx,gz]=Gm.center(Gm.sabit('paytak'));for(let i=0;i<12;i++){const a=gx-3.6+Math.random()*7.2,c=Math.min(9.8,gz-2+Math.random()*5.4);if(engel(a,c,.4))continue;const w=path(x,z,a,c);if(w.length){g.walk=w;break}}}}
 const kapi=()=>bosYer(-39,-12.6);
 function addVis(v,here){const g=person(v.look);g.userData.v=v;const slot=[...vis.values()].some(q=>q.slot==0)?1:0;g.slot=slot;const [ex,ez]=Gm.center(Gm.sabit('ev')),[tx,tz]=bosYer(ex+2.7+slot*1.1,ez+3.4);if(here){g.position.set(tx,0,tz);g.dir=0}else{{const [a,b]=kapi();g.position.set(a,0,b);g.walk=path(a,b,tx,tz)}g.cb=()=>{g.dir=0}}g.bub=bubble(v.i);g.bub.position.y=3.4;g.add(g.bub);scene.add(g);vis.set(v.id,g)}
 
@@ -214,7 +218,7 @@ c=mix(c,vec3(1.),f*.95);float islak=(1.-smoothstep(0.,.55,-d))*(1.-a);gl_FragCol
 }`}));sea.rotation.x=-Math.PI/2;sea.position.set(0,.035,160.4);scene.add(sea);
  arka=new T.Mesh(new T.PlaneGeometry(900,600),new T.MeshBasicMaterial({toneMapped:false}));arka.rotation.x=-Math.PI/2;arka.position.set(0,-.06,-289);scene.add(arka);drawFog();fog=new T.Mesh(new T.PlaneGeometry(110,110),pusMat(fogT));fog.rotation.x=-Math.PI/2;fog.renderOrder=99;scene.add(fog);
  buildClouds();trees=genTrees();Gm.setTrees(trees);Gm.fitTrees();for(const z of ZONES)if(z.id!='base'&&Gm.S.zones.includes(z.id))Gm.hazine(z);setTheme(Gm.S.theme);setHero();
- {X.setQ(X.MD);goose=new T.Mesh(geo('kaz',()=>X.kaz()),vm);goose.castShadow=true;goose.scale.setScalar(.35);{const [a,b]=Gm.center(Gm.sabit('paytak'));goose.position.set(a-.6,0,b+1.9);goose.t=[a-.6,b+1.9]}goose.userData.f='kaz';goose.w=3;scene.add(goose)}
+ {X.setQ(X.MD);goose=new T.Mesh(geo('kaz',()=>X.kaz()),vm);goose.castShadow=true;goose.scale.setScalar(.35);{const [a,b]=Gm.center(Gm.sabit('paytak'));goose.position.set(a-.6,0,b+1.9);goose.t=[a-.6,b+1.9]}goose.userData.f='kaz';goose.w=3;goose.walk=[];{const [a,b]=bosYer(goose.position.x,goose.position.z);goose.position.set(a,0,b)}scene.add(goose)}
  {const [x,z]=bosYer(hero.position.x,hero.position.z);hero.position.set(x,0,z)}Gm.S.vis.forEach(v=>addVis(v,1));Gm.S.kutu.forEach(k=>addKutu(k));resize();addEventListener('resize',resize);input(cv)}
 function resize(){W=innerWidth;H=innerHeight;rr.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();view.td=Math.min(view.td,maxD())}
 
@@ -267,7 +271,7 @@ export function frame(ms){const T0=ms/1000,dt=Math.min(.05,T0-last||.016);{const
  pose(hero,T0,dt,4.6);for(const [,g] of vis){pose(g,T0,dt,3.4);if(g.bub)g.bub.position.y=2.9+Math.sin(T0*3)*.1}
  for(const [,g] of kutu){if(g.y0>0){g.y0-=dt*14;if(g.y0<=0){g.y0=0;puff(g.k.x,g.k.z,'#ffe27a',10,.3)}}g.position.y=Math.max(0,g.y0);g.rotation.z=g.y0?0:Math.max(0,Math.sin(T0*2.2)-.8)*Math.sin(T0*40)*.4;if(g.bub)g.bub.position.y=1.9+Math.sin(T0*3)*.12}
  // kaz
- {const g=goose;g.w-=dt;const dx=g.t[0]-g.position.x,dz=g.t[1]-g.position.z,d=Math.hypot(dx,dz);if(d>.1){g.position.x+=dx/d*dt*1.1;g.position.z+=dz/d*dt*1.1;let a=Math.atan2(dx,dz)-g.rotation.y;g.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*dt*6;g.rotation.z=Math.sin(T0*11)*.09}else{g.rotation.z*=.9;if(g.w<0){g.w=2+Math.random()*5;for(let i=0;i<12;i++){const [gx,gz]=Gm.center(Gm.sabit('paytak')),a=gx-3.2+Math.random()*6.4,c=Math.min(9.8,gz+1.5+Math.random()*2.2);if(!engel(a,c)&&(acik(g.position.x,g.position.z,a,c)||engel(g.position.x,g.position.z,.26)||Math.hypot(g.position.x-gx,g.position.z-gz)>7)){g.t=[a,c];break}}}}}
+ kazYuru(dt,T0);
  // kamyon
  if(truck.go!=null){truck.go+=dt;const v=truck.h,F=q=>v*(q-(1-Math.exp(-1.2*q))/1.2),son=RL/v+.84,t=Math.max(0,truck.go),wait=(S.truck-Gm.now())/1000;let u=t<son?F(t):RL,bk=0;if(wait<son&&t>son){u=F(Math.max(0,wait));bk=1}u=Math.min(RL,u);
   const [x,z]=rota(u),yo=yonu(u)+(bk?Math.PI:0);truck.position.set(x,u>.05&&u<RL?Math.abs(Math.sin(T0*18))*.05:0,z);truck.rotation.y=yo;if(u>.3&&u<RL&&fr%6==0)puff(x-Math.cos(yo)*2.6,z+Math.sin(yo)*2.6,'#d9d5cc',1,.2);
