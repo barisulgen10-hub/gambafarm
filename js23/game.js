@@ -3,7 +3,7 @@ export let S;const KEY='gambafarm1';
 const L={};export const on=(e,f)=>(L[e]??=[]).push(f);export const emit=(e,...a)=>(L[e]||[]).forEach(f=>f(...a));
 export const now=()=>Date.now(),rnd=a=>a[Math.random()*a.length|0],M=6e4;
 const fresh=()=>({v:1,harita:2,name:'',farm:'',look:{hair:'uzun',hat:'hasir',sk:SKIN[1],hc:HAIRC[1],sh:SHIRT[0],pa:PANT[0]},coins:50,beads:20,xp:0,lvl:1,cap:50,inv:{yem:6},zones:['base'],cut:[],orders:[],truck:0,shop:Array(6).fill(0),vis:[],nv:0,q:{i:0,b:0,said:-1},st:{},kutu:[],ks:0,kb:0,gifts:[],boost:0,osb:0,theme:'e',snd:1,mus:1,muz:1,nid:7,daily:{d:'',n:0},free:{},
- objs:[0,1,2,3,4,5].map(i=>({id:i+1,t:'tarla',x:(i%3)*2,z:2+(i/3|0)*2,c:'bugday',s:1,e:2}))});
+ objs:[0,1,2,3,4,5].map(i=>({id:i+1,t:'tarla',x:(i%3)*2+2,z:2+(i/3|0)*2,c:'bugday',s:1,e:2}))});
 // ---- kayıt: ana oyun, iki güvenlik kopyası, 6 kayıt yeri. Hepsi ayrıca IndexedDB'ye aynalanır.
 export const valid=o=>!!o&&o.v===1&&Array.isArray(o.objs)&&o.objs.every(q=>q&&B[q.t])&&Number.isFinite(o.coins)&&Number.isFinite(o.lvl);
 const rd=k=>{try{const o=JSON.parse(localStorage.getItem(k));return valid(o)?o:null}catch{return null}};
@@ -32,7 +32,7 @@ export const has=id=>S.inv[id]||0,used=()=>Object.values(S.inv).reduce((a,b)=>a+
 export const add=(id,n)=>{S.inv[id]=has(id)+n;if(S.inv[id]<=0)delete S.inv[id];touch();emit('hud')};
 export const can=o=>Object.entries(o).every(([k,n])=>has(k)>=n);const take=o=>{for(const k in o)add(k,-o[k])};
 export const coins=n=>{S.coins+=n;touch();emit('hud')},beads=n=>{S.beads+=n;touch();emit('hud')};
-export function xp(n){S.xp+=n;while(S.xp>=xpNeed(S.lvl)){S.xp-=xpNeed(S.lvl);S.lvl++;const c=S.lvl*20,b=2;S.coins+=c;S.beads+=b;S.gifts.push({l:S.lvl,c,b,o:AYAR.hediye.acik?gift3():[]})}touch();emit('hud')}
+export function xp(n){S.xp+=n;while(S.xp>=xpNeed(S.lvl)){S.xp-=xpNeed(S.lvl);S.lvl++;const c=S.lvl*20,b=2;S.coins+=c;S.beads+=b;if(tut())emit('sev',S.lvl);else S.gifts.push({l:S.lvl,c,b,o:AYAR.hediye.acik?gift3():[]})}touch();emit('hud')}
 export const unlockedAt=l=>[...Object.values(IT).filter(i=>i.lv==l&&i.k!='mat'&&l>1),...Object.values(B).filter(b=>b.lv==l&&l>1),...ZONES.filter(z=>z.lv==l).map(z=>({id:'agac',n:z.n,zone:1}))];
 export const tut=()=>S.q.i<TUT;const dur=(t,h=0)=>tut()?8000:t*M*(1-h)*(now()<S.boost?.5:1);
 function stat(k,n=1){S.st[k]=(S.st[k]||0)+n;const q=QUESTS[S.q.i];touch();if(q&&q.k==k)checkQ()}

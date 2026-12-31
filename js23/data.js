@@ -8,8 +8,8 @@ export const IT={
  elma:{n:'Elma',k:'fruit',lv:6,p:22,xp:4}, incir:{n:'İncir',k:'fruit',lv:10,p:34,xp:6},
  bal:{n:'Bal',k:'fruit',lv:4,p:42,xp:6},
  yumurta:{n:'Yumurta',k:'anim',lv:1,p:18,xp:3}, sut:{n:'Süt',k:'anim',lv:5,p:34,xp:5}, yun:{n:'Yün',k:'anim',lv:10,p:62,xp:8}, kecisutu:{n:'Keçi sütü',k:'anim',lv:12,p:70,xp:9},
- yem:{n:'Tavuk yemi',k:'feed',m:'degirmen',lv:3,t:3,out:3,in:{bugday:2,misir:1}}, un:{n:'Un',k:'prod',m:'degirmen',lv:3,t:4,in:{bugday:2}},
- yemi:{n:'İnek yemi',k:'feed',m:'degirmen',lv:5,t:5,out:3,in:{misir:2,havuc:1}}, yemk:{n:'Koyun yemi',k:'feed',m:'degirmen',lv:10,t:8,out:3,in:{bugday:3,pancar:1}},
+ yem:{n:'Tavuk yemi',k:'feed',m:'degirmen',lv:3,t:5,out:3,in:{bugday:2,misir:1}}, un:{n:'Un',k:'prod',m:'degirmen',lv:3,t:4,in:{bugday:2}},
+ yemi:{n:'İnek yemi',k:'feed',m:'degirmen',lv:5,t:10,out:3,in:{misir:2,havuc:1}}, yemk:{n:'Koyun yemi',k:'feed',m:'degirmen',lv:10,t:8,out:3,in:{bugday:3,pancar:1}},
  ekmek:{n:'Ekmek',k:'prod',m:'firin',lv:1,t:5,in:{bugday:3}}, simit:{n:'Simit',k:'prod',m:'firin',lv:4,t:10,in:{un:2,yumurta:1}},
  pogaca:{n:'Poğaça',k:'prod',m:'firin',lv:6,t:15,in:{un:2,peynir:1}}, borek:{n:'Börek',k:'prod',m:'firin',lv:8,t:30,in:{un:2,peynir:1,yumurta:1}}, kurabiye:{n:'Kurabiye',k:'prod',m:'firin',lv:9,t:35,in:{un:1,tereyag:1,elma:1}},
  ayran:{n:'Ayran',k:'prod',m:'mandira',lv:5,t:8,in:{sut:1}}, peynir:{n:'Peynir',k:'prod',m:'mandira',lv:5,t:15,in:{sut:2}}, tereyag:{n:'Tereyağı',k:'prod',m:'mandira',lv:7,t:20,in:{sut:2}},
@@ -37,8 +37,8 @@ export const CROPS=Object.keys(IT).filter(k=>IT[k].k=='crop');
 // w,h: 1.2 birimlik kare sayısı
 export const B={
  tarla:{n:'Tarla',k:'plot',w:2,h:2,lv:1,c:15,max:l=>6+(l-1)*2,d:'Ekin ek'},
- kumes:{n:'Kümes',k:'pen',w:4,h:4,lv:1,c:100,an:'tavuk',feed:'yem',prod:'yumurta',cap:6,ac:25,at:12,max:l=>l>=7?2:1,d:'6 tavuk alır'},
- ahir:{n:'Ahır',k:'pen',w:4,h:4,lv:5,c:450,an:'inek',feed:'yemi',prod:'sut',cap:4,ac:120,at:30,max:l=>l>=10?2:1,d:'4 inek alır'},
+ kumes:{n:'Kümes',k:'pen',w:4,h:4,lv:1,c:100,an:'tavuk',feed:'yem',prod:'yumurta',cap:6,ac:25,at:20,max:l=>l>=7?2:1,d:'6 tavuk alır'},
+ ahir:{n:'Ahır',k:'pen',w:4,h:4,lv:5,c:450,an:'inek',feed:'yemi',prod:'sut',cap:4,ac:120,at:60,max:l=>l>=10?2:1,d:'4 inek alır'},
  agil:{n:'Ağıl',k:'pen',w:4,h:4,lv:10,c:1600,an:'koyun',feed:'yemk',prod:'yun',cap:4,ac:320,at:70,max:()=>1,d:'4 koyun alır'},
  kecilik:{n:'Keçi ağılı',k:'pen',w:4,h:4,lv:12,c:2400,an:'keci',feed:'yemk',prod:'kecisutu',cap:4,ac:450,at:80,max:()=>1,d:'4 keçi alır'},
  firin:{n:'Fırın',k:'mach',w:3,h:3,lv:1,c:120,max:()=>1,d:'Ekmek, simit'},
@@ -71,19 +71,21 @@ export const ZONES=[
 ];
 // Arazi sınırı: simetrik olmayan, bulutsu çizgi. Hem çizimde hem yerleştirme kuralında aynısı kullanılır.
 export const kenar=(z,a)=>{const s=z.x*.37+z.z*.61+z.r;return z.r*(z.id=='base'?1+.32*Math.cos(a)**2+.07*Math.max(0,-Math.sin(a)):1)*(1.02+.075*Math.sin(a*2+s)+.055*Math.sin(a*3-s*1.7)+.035*Math.sin(a*5+s*2.3)+.02*Math.sin(a*8-s))};
-export const xpNeed=l=>Math.round(13*l**1.8+9);
+// Seviyeye ulaşmak için toplam puan: 2:7 3:14 4:30 5:50 6:220 7:370 8:490 9:700 10:960
+const TOP=[0,7,14,30,50,220,370,490,700,960];
+export const xpNeed=l=>l<TOP.length?TOP[l]-TOP[l-1]:Math.round(260*1.24**(l-TOP.length+1)/10)*10;
 export const UPG=n=>({cap:n+25,need:Math.min(12,1+Math.round((n-25)/25))});
 
 // Görevler. İlk 8'i öğretici: bu sırada süreler kısalır.
 export const QUESTS=[
- {t:'Olgun buğdayları biç',d:'Alttan orağı tut, tarlalarda gezdir',k:'h:bugday',n:6,i:'orak',pt:'tarla',xp:4,say:['Hoş geldin {ad}! Ben Paytak. Bu bostan bana emanetti, artık senin.','Buğdaylar olmuş! Tarlaya dokun. Alttan orağı tut, tarlaların üstünde gezdir.']},
- {t:'Buğday ek',d:'Alttan buğdayı tut, tarlalara sürükle',k:'p:bugday',n:6,i:'bugday',pt:'tarla',xp:4,say:['Ellerine sağlık! Bir tane ekersin, iki tane biçersin. Hadi tarlaları yeniden ekelim.']},
- {t:'Kümes kur',d:'Dükkânı aç, Hayvan bölümü',k:'b:kumes',n:1,i:'kumes',pt:'#n-kur',xp:5,free:'kumes',tab:1,say:['Bu çiftlik fazla sessiz. Kuzenlerim tavuklar gelsin! İlk kümes benden. Dükkândan tut, istediğin yere sürükle.']},
- {t:'Tavukları besle',d:'Kümese dokun, yemi sürükle',k:'f:tavuk',n:3,i:'yem',pt:'kumes',xp:5,say:['Karınları aç bunların. Kümese dokun, yemi tavuklara ver.']},
- {t:'3 yumurta topla',d:'Hazır olunca sepeti sürükle',k:'c:yumurta',n:3,i:'yumurta',pt:'kumes',xp:6,say:['Biraz bekle, yumurtalar geliyor. Hazır olunca sepetle topla.']},
- {t:'Fırın kur',d:'Dükkânı aç, Bina bölümü',k:'b:firin',n:1,i:'firin',pt:'#n-kur',xp:6,free:'firin',tab:0,say:['Bu buğdaydan mis gibi ekmek olur. Fırın da benden, alış bakalım.']},
- {t:'Ekmek pişir',d:'Fırına dokun, ekmeği seç',k:'m:ekmek',n:1,i:'ekmek',pt:'firin',xp:6,say:['Fırına dokun, ekmeği seçip Pişir de. Çıkınca fırının üstünden topla.']},
- {t:'İlk siparişi gönder',d:'Sipariş düğmesine bas',k:'o',n:1,i:'kamyonb',pt:'#n-sip',c:60,xp:10,say:['Kamyon hazır! Siparişi gönder, altını kap. Bundan sonra patron sensin.']},
+ {t:'Olgun buğdayları biç',d:'Alttan orağı tut, tarlalarda gezdir',k:'h:bugday',n:6,i:'orak',pt:'tarla',xp:1,say:['Hoş geldin {ad}! Ben Paytak. Bu bostan bana emanetti, artık senin.','Buğdaylar olmuş! Tarlaya dokun. Alttan orağı tut, tarlaların üstünde gezdir.']},
+ {t:'Buğday ek',d:'Alttan buğdayı tut, tarlalara sürükle',k:'p:bugday',n:6,i:'bugday',pt:'tarla',xp:1,say:['Ellerine sağlık! Bir tane ekersin, iki tane biçersin. Hadi tarlaları yeniden ekelim.']},
+ {t:'Kümes kur',d:'Dükkânı aç, Hayvan bölümü',k:'b:kumes',n:1,i:'kumes',pt:'#n-kur',xp:1,free:'kumes',tab:1,say:['Bu çiftlik fazla sessiz. Kuzenlerim tavuklar gelsin! İlk kümes benden. Dükkândan tut, istediğin yere sürükle.']},
+ {t:'Tavukları besle',d:'Kümese dokun, yemi sürükle',k:'f:tavuk',n:3,i:'yem',pt:'kumes',xp:1,say:['Karınları aç bunların. Kümese dokun, yemi tavuklara ver.']},
+ {t:'3 yumurta topla',d:'Hazır olunca sepeti sürükle',k:'c:yumurta',n:3,i:'yumurta',pt:'kumes',xp:1,say:['Biraz bekle, yumurtalar geliyor. Hazır olunca sepetle topla.']},
+ {t:'Fırın kur',d:'Dükkânı aç, Bina bölümü',k:'b:firin',n:1,i:'firin',pt:'#n-kur',xp:1,free:'firin',tab:0,say:['Bu buğdaydan mis gibi ekmek olur. Fırın da benden, alış bakalım.']},
+ {t:'Ekmek pişir',d:'Fırına dokun, ekmeği seç',k:'m:ekmek',n:1,i:'ekmek',pt:'firin',xp:1,say:['Fırına dokun, ekmeği seçip Pişir de. Çıkınca fırının üstünden topla.']},
+ {t:'İlk siparişi gönder',d:'Sipariş düğmesine bas',k:'o',n:1,i:'kamyonb',pt:'#n-sip',c:60,xp:1,say:['Kamyon hazır! Siparişi gönder, altını kap. Bundan sonra patron sensin.']},
  {t:'4 mısır topla',d:'Mısır ek, olunca biç',k:'h:misir',n:4,i:'misir',c:40,xp:10,say:['Artık süreler gerçek. Sen yokken de ekinler büyür, hiçbir şey bozulmaz.']},
  {t:'2 yeni tarla aç',d:'Dükkânı aç, Tarla bölümü',k:'b:tarla',n:2,i:'tarla',c:50,xp:12},
  {t:'Değirmen kur',d:'Dükkânı aç, Bina bölümü',k:'b:degirmen',n:1,i:'degirmen',c:60,xp:15,say:['Değirmenle un ve tavuk yemi yaparsın. Yemsiz tavuk küser, benden söylemesi.']},

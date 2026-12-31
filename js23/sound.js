@@ -1,9 +1,9 @@
-// Sesler assets/sesler-22.json içinde. Hayvan ve doğa kayıtları CC0; dokunma, taşıma, para ve kutlama sesleri bu oyun için üretildi. Aynı ses art arda çalmaz, tonu her seferinde az değişir.
+// Sesler assets/sesler-23.json içinde. Hayvan ve doğa kayıtları CC0; dokunma, taşıma, para ve kutlama sesleri bu oyun için üretildi. Aynı ses art arda çalmaz, tonu her seferinde az değişir.
 import * as Gm from './game.js';
 const N={"tavuk":4,"inek":1,"koyun":3,"kaz":3,"kus":5,"marti":3,"dalga":3,"horoz":1,"tap":4,"cut":5,"plant":5,"pop":4,"kay":5,"coin":3,"build":4,"truck":1,"quest":2,"level":1,"no":1,"nota":1,"plop":4,"cin":3,"hazir":1,"ac":2,"firin":1,"degirmen":1,"mandira":1,"mutfak":1,"tatlici":1,"dokuma":1,"kovan":1,"su":1,"yaprak":1};
 const G={tavuk:.6,inek:.6,koyun:.6,kaz:.55,horoz:.45};// kayıtların ses düzeyi
 let muz,A,out,amb,buf={},last={},when={};
-let J;const get=f=>buf[f]??=(J??=fetch('assets/sesler-22.json').then(r=>r.json())).then(j=>new Promise((y,n)=>A.decodeAudioData(Uint8Array.from(atob(j[f]),c=>c.charCodeAt(0)).buffer,y,n))).catch(()=>null);
+let J;const get=f=>buf[f]??=(J??=fetch('assets/sesler-23.json').then(r=>r.json())).then(j=>new Promise((y,n)=>A.decodeAudioData(Uint8Array.from(atob(j[f]),c=>c.charCodeAt(0)).buffer,y,n))).catch(()=>null);
 export function unlock(){if(!A){try{A=new(window.AudioContext||window.webkitAudioContext)()}catch{return}out=A.createGain();{const f=A.createBiquadFilter();f.type='lowpass';f.frequency.value=7000;f.Q.value=.4;const c=A.createDynamicsCompressor();c.threshold.value=-12;c.ratio.value=3;c.attack.value=.004;c.release.value=.18;out.connect(f);f.connect(c);c.connect(A.destination)}amb=A.createGain();amb.connect(A.destination);muz=A.createGain();muz.gain.value=0;muz.connect(A.destination);load();nature();setTimeout(calMuzik,3500)}if(A.state!='running')A.resume();upd()}
 const load=()=>{for(const k in N)for(let i=1;i<=N[k];i++)get(`${k}-${i}`)};
 // ayarlardaki seviye: 70 normal, 100 biraz daha gür
