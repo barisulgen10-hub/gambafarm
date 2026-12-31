@@ -3,22 +3,22 @@ export const IT={
  bugday:{n:'Buğday',k:'crop',lv:1,t:.75,p:4,xp:1}, misir:{n:'Mısır',k:'crop',lv:2,t:2,p:7,xp:1},
  havuc:{n:'Havuç',k:'crop',lv:4,t:4,p:10,xp:2}, domates:{n:'Domates',k:'crop',lv:5,t:6,p:13,xp:2},
  pancar:{n:'Pancar',k:'crop',lv:6,t:8,p:15,xp:3}, zeytin:{n:'Zeytin',k:'crop',lv:7,t:12,p:19,xp:3},
- cilek:{n:'Çilek',k:'crop',lv:9,t:18,p:24,xp:4}, pamuk:{n:'Pamuk',k:'crop',lv:11,t:24,p:28,xp:5}, biber:{n:'Biber',k:'crop',lv:12,t:36,p:36,xp:6},
+ cilek:{n:'Çilek',k:'crop',lv:9,t:18,p:24,xp:4}, pamuk:{n:'Pamuk',k:'crop',lv:11,t:45,p:28,xp:5}, biber:{n:'Biber',k:'crop',lv:12,t:90,p:36,xp:6},
  lavanta:{n:'Lavanta',k:'crop',lv:3,t:180,p:85,xp:14}, karpuz:{n:'Karpuz',k:'crop',lv:5,t:60,p:55,xp:9},
  elma:{n:'Elma',k:'fruit',lv:6,p:22,xp:4}, incir:{n:'İncir',k:'fruit',lv:10,p:34,xp:6},
  bal:{n:'Bal',k:'fruit',lv:4,p:42,xp:6},
  yumurta:{n:'Yumurta',k:'anim',lv:1,p:18,xp:3}, sut:{n:'Süt',k:'anim',lv:5,p:34,xp:5}, yun:{n:'Yün',k:'anim',lv:10,p:62,xp:8}, kecisutu:{n:'Keçi sütü',k:'anim',lv:12,p:70,xp:9},
- yem:{n:'Tavuk yemi',k:'feed',m:'degirmen',lv:3,t:5,out:3,in:{bugday:2,misir:1}}, un:{n:'Un',k:'prod',m:'degirmen',lv:3,t:4,in:{bugday:2}},
- yemi:{n:'İnek yemi',k:'feed',m:'degirmen',lv:5,t:10,out:3,in:{misir:2,havuc:1}}, yemk:{n:'Koyun yemi',k:'feed',m:'degirmen',lv:10,t:8,out:3,in:{bugday:3,pancar:1}},
- ekmek:{n:'Ekmek',k:'prod',m:'firin',lv:1,t:5,in:{bugday:3}}, simit:{n:'Simit',k:'prod',m:'firin',lv:4,t:10,in:{un:2,yumurta:1}},
- pogaca:{n:'Poğaça',k:'prod',m:'firin',lv:6,t:15,in:{un:2,peynir:1}}, borek:{n:'Börek',k:'prod',m:'firin',lv:8,t:30,in:{un:2,peynir:1,yumurta:1}}, kurabiye:{n:'Kurabiye',k:'prod',m:'firin',lv:9,t:35,in:{un:1,tereyag:1,elma:1}},
- ayran:{n:'Ayran',k:'prod',m:'mandira',lv:5,t:8,in:{sut:1}}, peynir:{n:'Peynir',k:'prod',m:'mandira',lv:5,t:15,in:{sut:2}}, tereyag:{n:'Tereyağı',k:'prod',m:'mandira',lv:7,t:20,in:{sut:2}},
- balkaymak:{n:'Bal kaymak',k:'prod',m:'mandira',lv:6,t:12,in:{bal:1,sut:1}},
- menemen:{n:'Menemen',k:'prod',m:'mutfak',lv:7,t:15,in:{domates:2,yumurta:2}}, zeytinyagi:{n:'Zeytinyağı',k:'prod',m:'mutfak',lv:7,t:20,in:{zeytin:3}},
- salata:{n:'Salata',k:'prod',m:'mutfak',lv:8,t:12,in:{domates:2,zeytin:1,peynir:1}}, gozleme:{n:'Gözleme',k:'prod',m:'mutfak',lv:9,t:25,in:{un:2,peynir:1,tereyag:1}},
- seker:{n:'Şeker',k:'prod',m:'tatlici',lv:9,t:15,in:{pancar:2}}, recel:{n:'Çilek reçeli',k:'prod',m:'tatlici',lv:9,t:30,in:{cilek:3,seker:1}},
- baklava:{n:'Baklava',k:'prod',m:'tatlici',lv:11,t:60,in:{un:3,tereyag:1,seker:2}}, dondurma:{n:'Dondurma',k:'prod',m:'tatlici',lv:12,t:40,in:{kecisutu:2,seker:1,cilek:1}},
- yumak:{n:'Yumak',k:'prod',m:'dokuma',lv:11,t:25,in:{yun:2}}, kilim:{n:'Kilim',k:'prod',m:'dokuma',lv:11,t:60,in:{yumak:2,pamuk:2}}, kazak:{n:'Kazak',k:'prod',m:'dokuma',lv:13,t:80,in:{yumak:3,pamuk:1}},
+ yem:{n:'Tavuk yemi',k:'feed',m:'degirmen',lv:3,t:.75,out:3,in:{bugday:2,misir:1}}, un:{n:'Un',k:'prod',m:'degirmen',lv:3,t:.75,in:{bugday:2}},
+ yemi:{n:'İnek yemi',k:'feed',m:'degirmen',lv:5,t:1,out:3,in:{misir:2,havuc:1}}, yemk:{n:'Koyun yemi',k:'feed',m:'degirmen',lv:10,t:8,out:3,in:{bugday:3,pancar:1}},
+ ekmek:{n:'Ekmek',k:'prod',m:'firin',lv:1,t:1,in:{bugday:3}}, simit:{n:'Simit',k:'prod',m:'firin',lv:4,t:2,in:{un:2,yumurta:1}},
+ pogaca:{n:'Poğaça',k:'prod',m:'firin',lv:6,t:4,in:{un:2,peynir:1}}, borek:{n:'Börek',k:'prod',m:'firin',lv:8,t:12,in:{un:2,peynir:1,yumurta:1}}, kurabiye:{n:'Kurabiye',k:'prod',m:'firin',lv:9,t:25,in:{un:1,tereyag:1,elma:1}},
+ ayran:{n:'Ayran',k:'prod',m:'mandira',lv:5,t:2,in:{sut:1}}, peynir:{n:'Peynir',k:'prod',m:'mandira',lv:5,t:3,in:{sut:2}}, tereyag:{n:'Tereyağı',k:'prod',m:'mandira',lv:7,t:6,in:{sut:2}},
+ balkaymak:{n:'Bal kaymak',k:'prod',m:'mandira',lv:6,t:5,in:{bal:1,sut:1}},
+ menemen:{n:'Menemen',k:'prod',m:'mutfak',lv:7,t:6,in:{domates:2,yumurta:2}}, zeytinyagi:{n:'Zeytinyağı',k:'prod',m:'mutfak',lv:7,t:8,in:{zeytin:3}},
+ salata:{n:'Salata',k:'prod',m:'mutfak',lv:8,t:8,in:{domates:2,zeytin:1,peynir:1}}, gozleme:{n:'Gözleme',k:'prod',m:'mutfak',lv:9,t:20,in:{un:2,peynir:1,tereyag:1}},
+ seker:{n:'Şeker',k:'prod',m:'tatlici',lv:9,t:10,in:{pancar:2}}, recel:{n:'Çilek reçeli',k:'prod',m:'tatlici',lv:9,t:30,in:{cilek:3,seker:1}},
+ baklava:{n:'Baklava',k:'prod',m:'tatlici',lv:11,t:60,in:{un:3,tereyag:1,seker:2}}, dondurma:{n:'Dondurma',k:'prod',m:'tatlici',lv:12,t:90,in:{kecisutu:2,seker:1,cilek:1}},
+ yumak:{n:'Yumak',k:'prod',m:'dokuma',lv:11,t:30,in:{yun:2}}, kilim:{n:'Kilim',k:'prod',m:'dokuma',lv:11,t:120,in:{yumak:2,pamuk:2}}, kazak:{n:'Kazak',k:'prod',m:'dokuma',lv:13,t:180,in:{yumak:3,pamuk:1}},
  tahta:{n:'Tahta',k:'mat',lv:1,p:20}, civi:{n:'Çivi',k:'mat',lv:1,p:20}, ip:{n:'İp',k:'mat',lv:1,p:20}
 };
 const price=id=>{const i=IT[id];if(i.p)return i.p;let s=0;for(const k in i.in)s+=price(k)*i.in[k];i.p=Math.max(1,Math.round((s*1.12+1.6*i.t**.8+2)/(i.out||1)));i.xp=Math.max(1,Math.round(i.p/7));return i.p};
@@ -37,19 +37,19 @@ export const CROPS=Object.keys(IT).filter(k=>IT[k].k=='crop');
 // w,h: 1.2 birimlik kare sayısı
 export const B={
  tarla:{n:'Tarla',k:'plot',w:2,h:2,lv:1,c:15,max:l=>6+(l-1)*2,d:'Ekin ek'},
- kumes:{n:'Kümes',k:'pen',w:4,h:4,lv:1,c:100,an:'tavuk',feed:'yem',prod:'yumurta',cap:6,ac:25,at:20,max:l=>l>=7?2:1,d:'6 tavuk alır'},
- ahir:{n:'Ahır',k:'pen',w:4,h:4,lv:5,c:450,an:'inek',feed:'yemi',prod:'sut',cap:4,ac:120,at:60,max:l=>l>=10?2:1,d:'4 inek alır'},
- agil:{n:'Ağıl',k:'pen',w:4,h:4,lv:10,c:1600,an:'koyun',feed:'yemk',prod:'yun',cap:4,ac:320,at:70,max:()=>1,d:'4 koyun alır'},
- kecilik:{n:'Keçi ağılı',k:'pen',w:4,h:4,lv:12,c:2400,an:'keci',feed:'yemk',prod:'kecisutu',cap:4,ac:450,at:80,max:()=>1,d:'4 keçi alır'},
+ kumes:{n:'Kümes',k:'pen',w:4,h:4,lv:1,c:100,an:'tavuk',feed:'yem',prod:'yumurta',cap:6,ac:25,at:2,max:l=>l>=7?2:1,d:'6 tavuk alır'},
+ ahir:{n:'Ahır',k:'pen',w:4,h:4,lv:5,c:450,an:'inek',feed:'yemi',prod:'sut',cap:4,ac:120,at:8,max:l=>l>=10?2:1,d:'4 inek alır'},
+ agil:{n:'Ağıl',k:'pen',w:4,h:4,lv:10,c:1600,an:'koyun',feed:'yemk',prod:'yun',cap:4,ac:320,at:60,max:()=>1,d:'4 koyun alır'},
+ kecilik:{n:'Keçi ağılı',k:'pen',w:4,h:4,lv:12,c:2400,an:'keci',feed:'yemk',prod:'kecisutu',cap:4,ac:450,at:90,max:()=>1,d:'4 keçi alır'},
  firin:{n:'Fırın',k:'mach',w:3,h:3,lv:1,c:120,max:()=>1,d:'Ekmek, simit'},
  degirmen:{n:'Değirmen',k:'mach',w:3,h:3,lv:3,c:180,max:()=>1,d:'Un ve yem'},
  mandira:{n:'Mandıra',k:'mach',w:3,h:3,lv:5,c:600,max:()=>1,d:'Peynir, ayran'},
  mutfak:{n:'Köy mutfağı',k:'mach',w:3,h:3,lv:7,c:1100,max:()=>1,d:'Menemen, gözleme'},
  tatlici:{n:'Tatlıcı',k:'mach',w:3,h:3,lv:9,c:2000,max:()=>1,d:'Reçel, baklava'},
  dokuma:{n:'Dokuma',k:'mach',w:3,h:2,lv:11,c:3200,max:()=>1,d:'Kilim, kazak'},
- elma_agaci:{n:'Elma ağacı',k:'tree',w:2,h:2,lv:6,c:180,prod:'elma',t:60,life:5,max:l=>l>=10?6:3,d:'5 kez meyve verir'},
- incir_agaci:{n:'İncir ağacı',k:'tree',w:2,h:2,lv:10,c:320,prod:'incir',t:100,life:5,max:()=>4,d:'5 kez meyve verir'},
- kovan:{n:'Arı kovanı',k:'tree',w:2,h:2,lv:4,c:220,prod:'bal',t:35,inf:1,max:l=>l>=9?3:l>=6?2:1,d:'Bal verir, çiçek sever'},
+ elma_agaci:{n:'Elma ağacı',k:'tree',w:2,h:2,lv:6,c:180,prod:'elma',t:30,life:5,max:l=>l>=10?6:3,d:'5 kez meyve verir'},
+ incir_agaci:{n:'İncir ağacı',k:'tree',w:2,h:2,lv:10,c:320,prod:'incir',t:120,life:5,max:()=>4,d:'5 kez meyve verir'},
+ kovan:{n:'Arı kovanı',k:'tree',w:2,h:2,lv:4,c:220,prod:'bal',t:10,inf:1,max:l=>l>=9?3:l>=6?2:1,d:'Bal verir, çiçek sever'},
  cicek:{n:'Çiçeklik',k:'deco',w:1,h:1,lv:1,c:40,d:'Kovana +1 bal'}, cit:{n:'Çit',k:'deco',w:1,h:1,lv:2,c:15,d:'Süs'}, testi:{n:'Testiler',k:'deco',w:1,h:1,lv:2,c:60,d:'Süs'},
  bank:{n:'Bank',k:'deco',w:1,h:1,lv:3,c:80,d:'Süs'}, servi:{n:'Servi',k:'deco',w:1,h:1,lv:3,c:70,d:'Süs'}, ztree:{n:'Zeytin ağacı',k:'deco',w:2,h:2,lv:4,c:120,d:'Süs'},
  fener:{n:'Fener',k:'deco',w:1,h:1,lv:5,c:150,d:'Binalar %12 hızlı'}, kuyu:{n:'Kuyu',k:'deco',w:2,h:2,lv:3,c:260,d:'Tarlalar %20 hızlı'}, semsiye:{n:'Şemsiye',k:'deco',w:2,h:2,lv:7,c:350,d:'Süs'},
@@ -71,10 +71,10 @@ export const ZONES=[
 ];
 // Arazi sınırı: simetrik olmayan, bulutsu çizgi. Hem çizimde hem yerleştirme kuralında aynısı kullanılır.
 export const kenar=(z,a)=>{const s=z.x*.37+z.z*.61+z.r;return z.r*(z.id=='base'?1+.32*Math.cos(a)**2+.07*Math.max(0,-Math.sin(a)):1)*(1.02+.075*Math.sin(a*2+s)+.055*Math.sin(a*3-s*1.7)+.035*Math.sin(a*5+s*2.3)+.02*Math.sin(a*8-s))};
-// Seviyeye ulaşmak için toplam puan: 2:7 3:14 4:30 5:50 6:220 7:370 8:490 9:700 10:960
-const TOP=[0,7,14,30,50,220,370,490,700,960];
-export const xpNeed=l=>l<TOP.length?TOP[l]-TOP[l-1]:Math.round(260*1.24**(l-TOP.length+1)/10)*10;
-export const UPG=n=>({cap:n+25,need:Math.min(12,1+Math.round((n-25)/25))});
+// Seviyeye ulaşmak için toplam puan; 10. seviyeden sonra her seviye bir öncekinin 1,8 katı
+const TOP=[0, 7, 18, 40, 75, 130, 210, 340, 680, 1250];
+export const xpNeed=l=>l<TOP.length?TOP[l]-TOP[l-1]:Math.round(610*1.8**(l-TOP.length+1)/10)*10;
+export const UPG=n=>({cap:n+25,need:Math.min(12,1+Math.round((n-75)/25))});
 
 // Görevler. İlk 8'i öğretici: bu sırada süreler kısalır.
 export const QUESTS=[

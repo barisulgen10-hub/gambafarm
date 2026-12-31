@@ -2,7 +2,7 @@ import {AYAR,ETKI,IT,B,ZONES,CROPS,QUESTS,TUT,NAMES,kenar,xpNeed,UPG,HAIR,HATS,S
 export let S;const KEY='gambafarm1';
 const L={};export const on=(e,f)=>(L[e]??=[]).push(f);export const emit=(e,...a)=>(L[e]||[]).forEach(f=>f(...a));
 export const now=()=>Date.now(),rnd=a=>a[Math.random()*a.length|0],M=6e4;
-const fresh=()=>({v:1,harita:2,name:'',farm:'',look:{hair:'uzun',hat:'hasir',sk:SKIN[1],hc:HAIRC[1],sh:SHIRT[0],pa:PANT[0]},coins:50,beads:20,xp:0,lvl:1,cap:50,inv:{yem:6},zones:['base'],cut:[],orders:[],truck:0,shop:Array(6).fill(0),vis:[],nv:0,q:{i:0,b:0,said:-1},st:{},kutu:[],ks:0,kb:0,gifts:[],boost:0,osb:0,theme:'e',snd:1,mus:1,muz:1,nid:7,daily:{d:'',n:0},free:{},
+const fresh=()=>({v:1,harita:2,name:'',farm:'',look:{hair:'uzun',hat:'hasir',sk:SKIN[1],hc:HAIRC[1],sh:SHIRT[0],pa:PANT[0]},coins:50,beads:20,xp:0,lvl:1,cap:100,inv:{yem:6},zones:['base'],cut:[],orders:[],truck:0,shop:Array(6).fill(0),vis:[],nv:0,q:{i:0,b:0,said:-1},st:{},kutu:[],ks:0,kb:0,gifts:[],boost:0,osb:0,theme:'e',snd:1,mus:1,muz:1,nid:7,daily:{d:'',n:0},free:{},
  objs:[0,1,2,3,4,5].map(i=>({id:i+1,t:'tarla',x:(i%3)*2+2,z:2+(i/3|0)*2,c:'bugday',s:1,e:2}))});
 // ---- kayıt: ana oyun, iki güvenlik kopyası, 6 kayıt yeri. Hepsi ayrıca IndexedDB'ye aynalanır.
 export const valid=o=>!!o&&o.v===1&&Array.isArray(o.objs)&&o.objs.every(q=>q&&B[q.t])&&Number.isFinite(o.coins)&&Number.isFinite(o.lvl);
@@ -16,7 +16,7 @@ export async function recover(){ // ana kayıt yoksa ya da bozuksa kopyalardan d
  try{navigator.storage?.persist?.()}catch{}
  for(let i=0;i<SLOT;i++)if(!localStorage.getItem(skey(i))){const s=await Promise.race([iget(skey(i)),new Promise(r=>setTimeout(r,1500,null))]);if(s)try{localStorage.setItem(skey(i),s)}catch{}}
  if(rd(KEY))return'';for(const k of[KEY,KEY+'.b1',KEY+'.b2']){let o=k==KEY?null:rd(k);if(!o){const s=await Promise.race([iget(k),new Promise(r=>setTimeout(r,1500,null))]);try{o=JSON.parse(s);if(!valid(o))o=null}catch{o=null}}if(o){wr(KEY,o);return'geri'}}return''}
-export function load(){let r=rd(KEY);if(!r)try{const h=window.claude?.hot?.data?.S;if(valid(h))r=h}catch{}S=Object.assign(fresh(),r||{});if(S.harita!=3){S.harita=3;S.cut=[]}yerler();olcekle();for(const o of S.objs)if(o.c&&o.s>9&&IT[o.c]&&o.e-o.s>IT[o.c].t*M)o.e=o.s+IT[o.c].t*M;return S}
+export function load(){let r=rd(KEY);if(!r)try{const h=window.claude?.hot?.data?.S;if(valid(h))r=h}catch{}S=Object.assign(fresh(),r||{});if(S.harita!=3){S.harita=3;S.cut=[]}if(!S.depo2){S.depo2=1;if(S.cap<100)S.cap=100;for(const o of S.objs)if(o.a)for(const a of o.a)if(a.e&&a.s&&a.e-a.s>B[o.t].at*M)a.e=a.s+B[o.t].at*M}yerler();olcekle();for(const o of S.objs)if(o.c&&o.s>9&&IT[o.c]&&o.e-o.s>IT[o.c].t*M)o.e=o.s+IT[o.c].t*M;return S}
 let oyunda=0;export const basla=()=>{oyunda=1};let dirty=0,no=0,lb=0;export let lastSave=0;export const touch=()=>{dirty=1};
 export function save(f){if(no||(!dirty&&!f)||!S)return;dirty=0;let ok=0;if(oyunda)S.zaman=now();if(now()-lb>18e4){lb=now();const p=rd(KEY);if(p){const q=rd(KEY+'.b1');if(q)wr(KEY+'.b2',q);wr(KEY+'.b1',p)}}if(wr(KEY,S)){lastSave=now();bozuk=0;ok=1}else if(!bozuk++)emit('kayitsiz');return ok}
 export const slots=()=>Array.from({length:SLOT},(_,i)=>rd(skey(i))),copies=()=>[rd(KEY+'.b1'),rd(KEY+'.b2'),rd(KEY+'.eski')];
@@ -40,7 +40,7 @@ export const qp=()=>{const q=QUESTS[S.q.i];return q?Math.min(q.n,(S.st[q.k]||0)-
 export function checkQ(){const q=QUESTS[S.q.i];if(!q)return;if(q.k.startsWith('b:')&&q.n==1&&S.objs.some(o=>o.t==q.k.slice(2))&&qp()<1)S.q.b=(S.st[q.k]||0)-1;
  if(q.k=='z'&&S.zones.length>1&&qp()<1)S.q.b=(S.st.z||0)-1;
  if(qp()>=q.n){S.q.i++;const nx=QUESTS[S.q.i];S.q.b=nx?S.st[nx.k]||0:0;if(q.c)S.coins+=q.c;if(q.b)S.beads+=q.b;emit('quest',q);xp(q.xp);
-  if(S.q.i==TUT)S.nv=now()+60000;
+  if(S.q.i==TUT)S.nv=now()+25000;
   if(nx)checkQ()}emit('hud')}
 
 // ---- komşuluk: yakındaki yapılar birbirini etkiler
@@ -128,12 +128,12 @@ export const trash=i=>{if(tut())return;S.orders[i]={w:now()+90000};touch()};
 export const orderReady=()=>S.orders.some(o=>!o.w&&can(o.in));
 // ---- tezgâh
 export const SHOPLV=3;
-export function shopPut(i,id,n,p){if(S.shop[i]||has(id)<n||n<1)return false;add(id,-n);const r=p/IT[id].p,m=(1.2+n*.12)*r**3.2;S.shop[i]={id,n,p,t:now()+m*(.5+Math.random())*M};touch();return true}
+export function shopPut(i,id,n,p){if(S.shop[i]||has(id)<n||n<1)return false;add(id,-n);const r=p/IT[id].p,m=(.35+n*.05)*(S.lvl<8?1:S.lvl<11?2:3)*r**3.2;S.shop[i]={id,n,p,t:now()+m*(.5+Math.random())*M};touch();return true}
 export const sold=s=>s&&now()>=s.t;export function shopTake(i){const s=S.shop[i];if(!sold(s))return 0;S.shop[i]=0;const c=s.n*s.p;coins(c);stat('s');xp(Math.max(1,Math.round(c/14)));return c}
 export const shopBack=i=>{const s=S.shop[i];if(!s||sold(s)||room()<s.n)return false;add(s.id,s.n);S.shop[i]=0;return true};
 // ---- ziyaretçi
 export function visitor(){if(tut()||S.lvl<2||S.vis.length>=2)return;const l=makeable(),i=rnd(l),n=i.k=='crop'?2+(Math.random()*4|0):1+(Math.random()*2|0);const v={id:S.nid++,who:rnd(NAMES),i:i.id,n,c:Math.round(IT[i.id].p*n*(1.35+Math.random()*.4))+2,look:{hair:rnd(HAIR),hat:rnd(HATS),sk:rnd(SKIN),hc:rnd(HAIRC),sh:rnd(SHIRT),pa:rnd(PANT)}};S.vis.push(v);touch();emit('vis',v,'in')}
-export function serve(v,ok){if(ok){if(has(v.i)<v.n)return false;add(v.i,-v.n);coins(v.c);xp(Math.max(1,Math.round(v.c/9)));stat('v')}S.vis=S.vis.filter(q=>q!=v);S.nv=now()+(2+Math.random()*3)*M;touch();emit('vis',v,'out');return true}
+export function serve(v,ok){if(ok){if(has(v.i)<v.n)return false;add(v.i,-v.n);coins(v.c);xp(Math.max(1,Math.round(v.c/9)));stat('v')}S.vis=S.vis.filter(q=>q!=v);S.nv=now()+(S.lvl<8?.6+Math.random():2+Math.random()*3)*M;touch();emit('vis',v,'out');return true}
 // ---- günlük hediye
 export const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 export const DAILY=[{c:50},{b:2},{c:100},{m:2},{c:180},{b:4},{b:10}];export const dailyReady=()=>!tut()&&S.daily.d!=today();
@@ -145,4 +145,4 @@ export function gelis(){const z=S.zaman||0,T=now(),yok=T-z;if(tut()||!z||yok<5*M
  S.shop.forEach(s=>{if(s&&s.t<=T)para+=s.n*s.p});oyunda=1;const hed=yok>4*60*M?20+S.lvl*15:0;if(hed)S.coins+=hed;S.zaman=T;touch();emit('hud');return{yok,l,para,sira,hed}}
 export const hazir=()=>{const T=now();let n=0;for(const o of S.objs){const b=B[o.t];if(o.c&&o.e<=T)n++;if(o.a)n+=o.a.filter(a=>a.e&&a.e<=T).length;if(b.k=='tree'&&(b.inf||o.l>0)&&o.e<=T)n++;if(o.d)n+=o.d.length+o.q.filter(q=>q.e<=T).length}return n+S.shop.filter(sold).length};
 export function tick(){const T=now();if(K.n&&T>K.t)kombEnd();for(const o of S.objs)if(o.q)while(o.q.length&&T>=o.q[0].e){o.d.push(o.q.shift().r);touch();emit('obj',o,'done')}
- fillOrders();if(!tut()){if(!S.nv)S.nv=T+M;if(T>=S.nv){S.nv=T+(2.5+Math.random()*3)*M;visitor()}}}
+ fillOrders();if(!tut()){if(!S.nv)S.nv=T+M;if(T>=S.nv){S.nv=T+(S.lvl<8?.8+Math.random():2.5+Math.random()*3)*M;visitor()}}}
