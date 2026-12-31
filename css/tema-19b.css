@@ -127,3 +127,5 @@ input,textarea{border:2px solid #b98546;box-shadow:inset 0 2px 5px #8a4a1e55,0 1
 .rk .son{position:absolute;left:0;right:0;bottom:0;padding:9px 74px 10px 12px;background:#0d2350e0;color:#fff;z-index:1;animation:cik .45s both cubic-bezier(.2,1.5,.5,1)}@keyframes cik{from{transform:translateY(110%)}}.rk .son h2{margin:0;font:400 20px/1.15 var(--tt)}.rk .son b{color:#ffd34f;font-size:17px;display:block}.rk .son small{color:#dfe8ff}
 .rb0{margin-bottom:9px}.rb0>i{display:block;height:100%;width:100%;transform-origin:0 0;animation:dol linear both}@keyframes dol{from{width:0}}.rkb{text-align:center;min-height:44px;display:grid;place-items:center}
 .tsar>.inf:first-of-type{padding-right:44px}.tsar>.inf:has(.tasb){padding-right:12px}
+
+.katki{display:grid;justify-items:center;text-align:center;gap:6px}.katki .lg{width:210px;max-width:80%}.katki img:not(.lg){width:84px;height:100px;object-fit:contain}.katki .big{font-size:20px;line-height:1.25}
