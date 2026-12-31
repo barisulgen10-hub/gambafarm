@@ -1,0 +1,94 @@
+import {IT,B,ZONES,CROPS,QUESTS,TUT,NAMES,xpNeed,UPG,HAIR,HATS,SKIN,HAIRC,SHIRT,PANT} from './data.js';
+export let S;const KEY='gambafarm1';
+const L={};export const on=(e,f)=>(L[e]??=[]).push(f);export const emit=(e,...a)=>(L[e]||[]).forEach(f=>f(...a));
+export const now=()=>Date.now(),rnd=a=>a[Math.random()*a.length|0],M=6e4;
+const fresh=()=>({v:1,name:'',farm:'',look:{hair:'uzun',hat:'hasir',sk:SKIN[1],hc:HAIRC[1],sh:SHIRT[0],pa:PANT[0]},coins:50,beads:20,xp:0,lvl:1,cap:50,inv:{yem:6},zones:['base'],cut:[],orders:[],truck:0,shop:Array(6).fill(0),vis:[],nv:0,q:{i:0,b:0,said:-1},st:{},theme:'e',snd:1,mus:1,nid:7,daily:{d:'',n:0},free:{},
+ objs:[0,1,2,3,4,5].map(i=>({id:i+1,t:'tarla',x:(i%3)*2,z:2+(i/3|0)*2,c:'bugday',s:1,e:2}))});
+export function load(){let r=null;try{r=JSON.parse(localStorage.getItem(KEY))}catch{}if(!r)try{r=window.claude?.hot?.data?.S}catch{}S=Object.assign(fresh(),r&&r.v?r:{});return S}
+let dirty=0,no=0;export const touch=()=>{dirty=1};
+export function save(f){if(no||(!dirty&&!f))return;dirty=0;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+export const reset=()=>{no=1;try{localStorage.removeItem(KEY)}catch{}location.reload()};
+export const exportCode=()=>{const b=new TextEncoder().encode(JSON.stringify(S));let s='';b.forEach(c=>s+=String.fromCharCode(c));return'GAMBA1.'+btoa(s)};
+export function importCode(c){try{c=c.trim();if(!c.startsWith('GAMBA1.'))return false;const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.slice(7)),x=>x.charCodeAt(0))));if(o.v!==1||!Array.isArray(o.objs)||!o.objs.every(q=>B[q.t]))return false;S=Object.assign(fresh(),o);save(1);no=1;location.reload();return true}catch{return false}}
+
+// ---- depo
+export const has=id=>S.inv[id]||0,used=()=>Object.values(S.inv).reduce((a,b)=>a+b,0),room=()=>S.cap-used();
+export const add=(id,n)=>{S.inv[id]=has(id)+n;if(S.inv[id]<=0)delete S.inv[id];touch();emit('hud')};
+export const can=o=>Object.entries(o).every(([k,n])=>has(k)>=n);const take=o=>{for(const k in o)add(k,-o[k])};
+export const coins=n=>{S.coins+=n;touch();emit('hud')},beads=n=>{S.beads+=n;touch();emit('hud')};
+export function xp(n){S.xp+=n;while(S.xp>=xpNeed(S.lvl)){S.xp-=xpNeed(S.lvl);S.lvl++;const c=S.lvl*20,b=2;S.coins+=c;S.beads+=b;emit('level',S.lvl,c,b)}touch();emit('hud')}
+export const unlockedAt=l=>[...Object.values(IT).filter(i=>i.lv==l&&i.k!='mat'&&l>1),...Object.values(B).filter(b=>b.lv==l&&l>1),...ZONES.filter(z=>z.lv==l).map(z=>({id:'agac',n:z.n,zone:1}))];
+export const tut=()=>S.q.i<TUT;const dur=t=>tut()?8000:t*M;
+function stat(k,n=1){S.st[k]=(S.st[k]||0)+n;const q=QUESTS[S.q.i];touch();if(q&&q.k==k)checkQ()}
+export const qp=()=>{const q=QUESTS[S.q.i];return q?Math.min(q.n,(S.st[q.k]||0)-S.q.b):0};
+export function checkQ(){const q=QUESTS[S.q.i];if(!q)return;if(q.k.startsWith('b:')&&q.n==1&&S.objs.some(o=>o.t==q.k.slice(2))&&qp()<1)S.q.b=(S.st[q.k]||0)-1;
+ if(q.k=='z'&&S.zones.length>1&&qp()<1)S.q.b=(S.st.z||0)-1;
+ if(qp()>=q.n){S.q.i++;const nx=QUESTS[S.q.i];S.q.b=nx?S.st[nx.k]||0:0;if(q.c)S.coins+=q.c;if(q.b)S.beads+=q.b;emit('quest',q);xp(q.xp);
+  if(S.q.i==TUT)S.nv=now()+60000;
+  if(nx)checkQ()}emit('hud')}
+
+// ---- arazi
+export const C=1.2,footprint=(t,x,z)=>{const b=B[t];return{x0:x*C,z0:z*C,x1:(x+b.w)*C,z1:(z+b.h)*C}};
+export const center=o=>{const b=B[o.t];return[(o.x+b.w/2)*C,(o.z+b.h/2)*C]};
+export const FIX=[{x0:-3.7,z0:-4.9,x1:1.2,z1:.2},{x0:3.5,z0:-3.6,x1:7.3,z1:.2},{x0:-6,z0:6.9,x1:-3.7,z1:8},{x0:-1.2,z0:8.1,x1:1.3,z1:9.4},{x0:-9.6,z0:-6.9,x1:-5.4,z1:-4.4}];
+export let TREES=[];export const setTrees=t=>TREES=t;
+export const inside=(x,z,m=.35)=>ZONES.some(c=>S.zones.includes(c.id)&&Math.hypot(x-c.x,z-c.z)<c.r-m)&&z<10;
+export function fits(t,x,z,ign){const f=footprint(t,x,z);for(const [a,b] of[[f.x0,f.z0],[f.x1,f.z0],[f.x0,f.z1],[f.x1,f.z1],[(f.x0+f.x1)/2,(f.z0+f.z1)/2]])if(!inside(a,b))return false;
+ const hit=g=>f.x0<g.x1-.02&&f.x1>g.x0+.02&&f.z0<g.z1-.02&&f.z1>g.z0+.02;if(FIX.some(hit))return false;if(S.objs.some(o=>o.id!=ign&&hit(footprint(o.t,o.x,o.z))))return false;
+ return !TREES.some((q,i)=>!S.cut.includes(i)&&q[0]>f.x0-.45&&q[0]<f.x1+.45&&q[1]>f.z0-.45&&q[1]<f.z1+.45)}
+export const count=t=>S.objs.filter(o=>o.t==t).length;
+export const cost=t=>{const q=QUESTS[S.q.i];if(q&&q.free==t&&!count(t))return 0;const b=B[t];return b.k=='plot'?b.c+Math.max(0,count(t)-6)*10:b.k=='deco'||b.k=='tree'?b.c:b.c};
+export function canBuild(t){const b=B[t];if(S.lvl<b.lv)return'Seviye '+b.lv;if(b.max&&count(t)>=b.max(S.lvl))return'Sınır doldu';return''}
+export function build(t,x,z){const b=B[t],c=cost(t);if(canBuild(t)||!fits(t,x,z))return null;if(b.b){if(S.beads<b.b)return null;beads(-b.b)}else{if(S.coins<c)return null;coins(-c)}
+ const o={id:S.nid++,t,x,z};if(b.k=='pen')o.a=Array.from({length:t=='kumes'?3:1},()=>({e:0}));if(b.k=='mach'){o.n=2;o.q=[];o.d=[]}if(b.k=='tree'){o.s=now();o.e=now()+b.t*M;o.l=b.life}
+ S.objs.push(o);emit('obj',o,'new');xp(b.k=='deco'?1:b.k=='plot'?2:6);stat('b:'+t);return o}
+export const move=(o,x,z)=>{if(!fits(o.t,x,z,o.id))return false;o.x=x;o.z=z;touch();emit('obj',o,'move');return true};
+export const remove=o=>{S.objs=S.objs.filter(q=>q!=o);touch();emit('obj',o,'del')};
+export function buyZone(z){if(S.lvl<z.lv||S.coins<z.c||S.zones.includes(z.id))return false;coins(-z.c);S.zones.push(z.id);emit('zone',z);xp(10+z.lv*3);stat('z');return true}
+export const cutCost=8;export function cutTree(i){if(S.coins<cutCost||S.cut.includes(i)||room()<1)return false;coins(-cutCost);S.cut.push(i);if(Math.random()<.45){add('tahta',1);emit('drop','tahta')}emit('cut',i);xp(1);return true}
+
+// ---- tarla, hayvan, ağaç
+const mats=['tahta','civi','ip'];const luck=p=>{if(!tut()&&Math.random()<p&&room()>0){const m=rnd(mats);add(m,1);emit('drop',m);return m}};
+export const stage=o=>{const T=now();if(!o.c)return-1;if(T>=o.e)return 3;const f=(T-o.s)/(o.e-o.s);return f<.2?0:f<.6?1:2};
+export const seedCost=c=>has(c)?0:c=='bugday'&&S.coins<3?0:Math.ceil(IT[c].p*.8);
+export function plant(o,c){if(o.c||S.lvl<IT[c].lv)return'';const k=seedCost(c);if(has(c))add(c,-1);else if(S.coins>=k)coins(-k);else return'para';o.c=c;o.s=now();o.e=now()+dur(IT[c].t);emit('obj',o,'up');stat('p:'+c);return'ok'}
+export function harvest(o){if(stage(o)!=3)return'';if(room()<2)return'dolu';const c=o.c;o.c=null;add(c,2);emit('obj',o,'up');emit('got',c,2,o);xp(IT[c].xp);stat('h:'+c);luck(.07);return'ok'}
+export const aState=a=>!a.e?'ac':now()>=a.e?'hazir':'bekle';
+export function feed(o,a){const b=B[o.t];if(a.e)return'';if(!has(b.feed))return'yem';add(b.feed,-1);a.s=now();a.e=now()+dur(b.at);stat('f:'+b.an);emit('obj',o,'up');return'ok'}
+export function collect(o,a){const b=B[o.t];if(aState(a)!='hazir')return'';if(room()<1)return'dolu';a.e=0;add(b.prod,1);emit('got',b.prod,1,o);xp(IT[b.prod].xp);stat('c:'+b.prod);luck(.09);emit('obj',o,'up');return'ok'}
+export function buyAnimal(o){const b=B[o.t];if(o.a.length>=b.cap||S.coins<b.ac)return false;coins(-b.ac);o.a.push({e:0});xp(3);emit('obj',o,'up');return true}
+export function pickTree(o){const b=B[o.t];if(now()<o.e||o.l<=0)return'';if(room()<3)return'dolu';add(b.prod,3);emit('got',b.prod,3,o);xp(IT[b.prod].xp*2);stat('h:'+b.prod);o.l--;o.s=now();o.e=now()+b.t*M;emit('obj',o,'up');return'ok'}
+// ---- üretim
+export const recipes=t=>Object.values(IT).filter(i=>i.m==t);
+export function cook(o,r){const i=IT[r];if(S.lvl<i.lv||i.m!=o.t)return'';if(o.q.length>=o.n)return'sira';if(!can(i.in))return'malzeme';take(i.in);const s=Math.max(now(),o.q.length?o.q[o.q.length-1].e:0);o.q.push({r,s,e:s+dur(i.t)});touch();emit('obj',o,'up');return'ok'}
+export function takeDone(o){let n=0;while(o.d.length){const r=o.d[0],k=IT[r].out||1;if(room()<k){if(!n)return'dolu';break}o.d.shift();add(r,k);emit('got',r,k,o);xp(IT[r].xp);stat('m:'+r);luck(.08);n++}emit('obj',o,'up');return n?'ok':''}
+export const slotCost=o=>3+(o.n-2)*4;export const addSlot=o=>{const c=slotCost(o);if(S.beads<c||o.n>=6)return false;beads(-c);o.n++;touch();return true};
+export const rush=e=>Math.max(1,Math.ceil((e-now())/(5*M)));
+export function speed(o){const T=now();let e;if(o.q){const j=o.q[0];if(!j)return false;const c=rush(j.e);if(S.beads<c)return false;beads(-c);const d=j.e-T;o.q.forEach(q=>{q.s-=d;q.e-=d})}else if(o.a){const w=o.a.filter(a=>a.e>T);if(!w.length)return false;const c=rush(Math.max(...w.map(a=>a.e)));if(S.beads<c)return false;beads(-c);w.forEach(a=>a.e=T)}else{if(!(o.e>T))return false;const c=rush(o.e);if(S.beads<c)return false;beads(-c);o.e=T}tick();emit('obj',o,'up');return true}
+export function upgrade(){const u=UPG(S.cap);if(!can({tahta:u.need,civi:u.need,ip:u.need}))return false;take({tahta:u.need,civi:u.need,ip:u.need});S.cap=u.cap;stat('u');emit('hud');return true}
+export const matCost=()=>mats.reduce((a,m)=>a+Math.max(0,UPG(S.cap).need-has(m)),0)*2;
+export function fillMats(){const c=matCost(),u=UPG(S.cap).need;if(!c||S.beads<c)return false;beads(-c);mats.forEach(m=>{if(has(m)<u)S.inv[m]=u});return upgrade()}
+
+// ---- sipariş
+const makeable=()=>Object.values(IT).filter(i=>S.lvl>=i.lv&&i.k!='mat'&&i.k!='feed'&&(i.k=='crop'||(i.m?count(i.m):S.objs.some(o=>B[o.t].prod==i.id))));
+export function newOrder(){const l=makeable(),o={who:rnd(NAMES),in:{}};const n=Math.min(l.length,1+(Math.random()*Math.min(3,1+S.lvl/3)|0));while(Object.keys(o.in).length<n){const top=Math.random()<.65?l.slice().sort((a,b)=>b.lv-a.lv).slice(0,7):l,i=rnd(top);o.in[i.id]??=i.k=='crop'?2+(Math.random()*(3+S.lvl/3)|0):1+(Math.random()*Math.min(3,1+S.lvl/5)|0)}
+ let v=0;for(const k in o.in)v+=IT[k].p*o.in[k];o.c=Math.round(v*(1.2+Math.random()*.35))+3;o.x=Math.max(2,Math.round(v*.17)+1);return o}
+export function fillOrders(){const n=Math.min(6,2+(S.lvl/2|0));if(!S.orders.length&&S.lvl<3&&!S.st.o)S.orders=[{who:'Ayşe Teyze',in:{ekmek:1,bugday:2},c:45,x:8}];if(tut())return;while(S.orders.length<n)S.orders.push(newOrder());S.orders.forEach((o,i)=>{if(o.w&&now()>=o.w)S.orders[i]=newOrder()})}
+export function send(i){const o=S.orders[i];if(!o||o.w||now()<S.truck||!can(o.in))return false;take(o.in);S.truck=now()+(tut()?6000:14000);S.orders[i]={w:now()+2500};if(tut())S.orders=[];emit('truck',o);coins(o.c);xp(o.x);stat('o');if(Math.random()<.12){beads(1);emit('drop','boncuk')}else luck(.25);return true}
+export const trash=i=>{if(tut())return;S.orders[i]={w:now()+90000};touch()};
+export const orderReady=()=>S.orders.some(o=>!o.w&&can(o.in));
+// ---- tezgâh
+export const SHOPLV=3;
+export function shopPut(i,id,n,p){if(S.shop[i]||has(id)<n||n<1)return false;add(id,-n);const r=p/IT[id].p,m=(1.2+n*.12)*r**3.2;S.shop[i]={id,n,p,t:now()+m*(.5+Math.random())*M};touch();return true}
+export const sold=s=>s&&now()>=s.t;export function shopTake(i){const s=S.shop[i];if(!sold(s))return 0;S.shop[i]=0;const c=s.n*s.p;coins(c);stat('s');xp(Math.max(1,Math.round(c/14)));return c}
+export const shopBack=i=>{const s=S.shop[i];if(!s||sold(s)||room()<s.n)return false;add(s.id,s.n);S.shop[i]=0;return true};
+// ---- ziyaretçi
+export function visitor(){if(tut()||S.lvl<2||S.vis.length>=2)return;const l=makeable(),i=rnd(l),n=i.k=='crop'?2+(Math.random()*4|0):1+(Math.random()*2|0);const v={id:S.nid++,who:rnd(NAMES),i:i.id,n,c:Math.round(IT[i.id].p*n*(1.35+Math.random()*.4))+2,look:{hair:rnd(HAIR),hat:rnd(HATS),sk:rnd(SKIN),hc:rnd(HAIRC),sh:rnd(SHIRT),pa:rnd(PANT)}};S.vis.push(v);touch();emit('vis',v,'in')}
+export function serve(v,ok){if(ok){if(has(v.i)<v.n)return false;add(v.i,-v.n);coins(v.c);xp(Math.max(1,Math.round(v.c/9)));stat('v')}S.vis=S.vis.filter(q=>q!=v);S.nv=now()+(2+Math.random()*3)*M;touch();emit('vis',v,'out');return true}
+// ---- günlük hediye
+export const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+export const DAILY=[{c:50},{b:2},{c:100},{m:2},{c:180},{b:4},{b:10}];export const dailyReady=()=>!tut()&&S.daily.d!=today();
+export function takeDaily(){if(!dailyReady())return null;const g=DAILY[S.daily.n%7];S.daily.n++;S.daily.d=today();if(g.c)S.coins+=g.c*Math.max(1,S.lvl/3|0);if(g.b)S.beads+=g.b;if(g.m)mats.forEach(m=>S.inv[m]=has(m)+1);touch();emit('hud');return g}
+
+export function tick(){const T=now();for(const o of S.objs)if(o.q)while(o.q.length&&T>=o.q[0].e){o.d.push(o.q.shift().r);touch();emit('obj',o,'done')}
+ fillOrders();if(!tut()){if(!S.nv)S.nv=T+M;if(T>=S.nv){S.nv=T+(2.5+Math.random()*3)*M;visitor()}}}

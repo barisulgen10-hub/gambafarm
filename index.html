@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>GAMBA FARM</title>
+<meta name="claude:search" content="GAMBA FARM: Ege köyünde geçen Türkçe 3D çiftlik oyunu. Ekin ekip biçilir, hayvan beslenir, fırında ve mandırada üretim yapılır, kamyon siparişleri ve tezgâhla para kazanılıp yeni araziler açılır. Telefonda dik ekranda oynanan, çiftlik simülasyonu türünde bir oyun.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GAMBA FARM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1f8fe0">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/oyun.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Çiftlik haritası"></canvas>
+<div id="locks"></div>
+<div id="hud" hidden>
+ <div class="top"><button id="star" aria-label="Seviye"><img src="assets/i/yildiz.png" alt=""><b class="tx lv">1</b><span class="xp"><i></i><small></small></span></button>
+ <div class="chips"><div class="chip" id="c-altin"><img src="assets/i/altin.png" alt="Altın"><b>0</b></div><div class="chip" id="c-boncuk"><img src="assets/i/boncuk.png" alt="Boncuk"><b>0</b></div></div></div>
+ <button id="quest"><img alt=""><span><strong></strong><small></small><i class="bar"><i></i></i></span></button>
+ <div class="side"><button class="rb ye" id="b-set" aria-label="Ayarlar"></button><button class="rb ye" id="b-zoom" aria-label="Uzak ya da yakın görünüm"></button><button id="gift" aria-label="Günlük hediye" hidden><img src="assets/i/hediye.png" alt=""></button></div>
+</div>
+<nav id="nav" hidden></nav>
+<div id="placebar" hidden></div>
+<div id="tray" hidden></div>
+<div id="sheet"></div>
+<div id="modal" hidden></div>
+<div id="talk" hidden></div>
+<div id="fly" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+<div id="title"><div class="logo"><img src="assets/logo.png" alt="GAMBA FARM"></div><p id="load">Bostan hazırlanıyor…</p><div class="play" hidden></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
