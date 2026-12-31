@@ -1,6 +1,6 @@
 import * as X from './models.js';
 import * as Gm from './game.js';
-import {B,ZONES,IT} from './data.js';
+import {B,ZONES,IT,ETKI,AYAR} from './data.js';
 const {T,TH,G,at,box,cyl,sph,ico,mat,M}=X;const V=(x,y,z)=>new T.Vector3(x,y,z);
 let rr,scene,cam,sun,hemi,ground,fog,fogC,fogT,sea,seaT,W=innerWidth,H=innerHeight;
 export const view={x:0,z:1,d:128,tx:0,tz:2,td:128,vx:0,vz:0};const EL=.95;
@@ -76,6 +76,8 @@ Gm.on('vis',(v,m)=>{if(m=='in')addVis(v);else{const g=vis.get(v.id);if(g){g.bub&
 function addVis(v,here){const g=person(v.look);g.userData.v=v;const slot=[...vis.values()].some(q=>q.slot==0)?1:0;g.slot=slot;const tx=1.9+slot*1.1,tz=1.1;if(here){g.position.set(tx,0,tz);g.dir=0}else{g.position.set(-24,0,-9);g.walk=[[-7,-5.3],[-4.4,-3.6],[-4.3,1],[tx,tz]];g.cb=()=>{g.dir=0}}g.bub=bubble(v.i);g.bub.position.y=3.4;g.add(g.bub);scene.add(g);vis.set(v.id,g)}
 
 // ---- baloncuk
+const kutu=new Map();function addKutu(k,d){const g=new T.Group();g.add(mesh('sandik',ICN.sandik));g.position.set(k.x,0,k.z);g.scale.setScalar(.85);g.y0=d?9:0;setBub(g,'sandik','#fff27a',1.9);scene.add(g);kutu.set(k.id,g);g.k=k}
+Gm.on('kutu',(k,e)=>{if(e=='del'){const g=kutu.get(k.id);if(g){puff(k.x,k.z,'#ffd21f',18,1);scene.remove(g);kutu.delete(k.id)}}else addKutu(k,1)});
 const bt={};function bubTex(i,c){c=c||'#ffffff';const k=i+c;if(bt[k])return bt[k];const a=document.createElement('canvas');a.width=128;a.height=144;const x=a.getContext('2d'),t=new T.CanvasTexture(a);t.colorSpace=T.SRGBColorSpace;const im=new Image();const dr=()=>{x.clearRect(0,0,128,144);x.fillStyle=c;x.strokeStyle='#2a1206';x.lineWidth=7;x.lineJoin='round';x.beginPath();x.arc(64,62,54,2.0,1.14+6.2832);x.lineTo(64,138);x.closePath();x.stroke();x.fill();if(im.width)x.drawImage(im,20,18,88,88);t.needsUpdate=true};im.onload=dr;im.src='assets/i/'+i+'.png';dr();return bt[k]=t}
 function bubble(i,c){const s=new T.Sprite(new T.SpriteMaterial({map:bubTex(i,c),depthTest:false,depthWrite:false,transparent:true}));s.scale.set(1.75,1.97,1);s.center.set(.5,0);s.renderOrder=120;s.key=i+(c||'');return s}
 function setBub(g,i,c,y){const k=i?i+(c||''):'';if((g.bk||'')==k)return;g.bk=k;if(g.bub){g.remove(g.bub);g.bub.material.dispose();g.bub=null}if(i){g.bub=bubble(i,c);g.bub.by=y;g.add(g.bub)}}
@@ -96,7 +98,7 @@ function sync(o,ev){let g=objs.get(o.id);if(ev=='del'){if(g){scene.remove(g);obj
  if(!g){g=objMesh(o.t);g.userData.o=o;objs.set(o.id,g);scene.add(g);g.pop=ev=='new'?1:0}
  const b=B[o.t],[x,z]=Gm.center(o);g.position.set(x,0,z);
  if(b.k=='plot'){const st=Gm.stage(o),k=o.c?o.c+st:'';if(g.ck!=k){g.ck=k;if(g.crop)g.remove(g.crop);g.crop=null;if(o.c){g.crop=mesh('c'+(st?o.c:'')+st,PL(o.c,st),X.LO);g.crop.gr=st==3?0:.3;g.add(g.crop)}}}
- if(b.k=='tree'){const r=Gm.now()>=o.e,k=o.l<=0?'x':(Gm.now()-o.s)/(o.e-o.s)<.35&&o.l==b.life?'f':r?'r':'g';if(g.ck!=k){g.ck=k;while(g.children.length)g.remove(g.children[0]);g.bub=null;g.bk='';const m=k=='f'?mesh('fidan',X.fidan):k=='x'?mesh('kuru',()=>G(cyl('#8b5a34',.16,.26,.9,0,.4,0))):mesh(o.t+k,X.ft(k=='r'?(b.prod=='elma'?'#e8392c':'#6b3f7d'):null));g.add(m)}setBub(g,o.l<=0?'balta':r?b.prod:'',null,2.7)}
+ if(b.k=='tree'){const r=Gm.now()>=o.e,k=b.inf?'i':o.l<=0?'x':(Gm.now()-o.s)/(o.e-o.s)<.35&&o.l==b.life?'f':r?'r':'g';if(g.ck!=k){g.ck=k;while(g.children.length)g.remove(g.children[0]);g.bub=null;g.bk='';const m=k=='i'?mesh(o.t,ICN[o.t]):k=='f'?mesh('fidan',X.fidan):k=='x'?mesh('kuru',()=>G(cyl('#8b5a34',.16,.26,.9,0,.4,0))):mesh(o.t+k,X.ft(k=='r'?(b.prod=='elma'?'#e8392c':'#6b3f7d'):null));g.add(m)}setBub(g,o.l<=0?'balta':r?b.prod:'',null,2.7)}
  if(b.k=='pen'){while(g.an.length<o.a.length){const [f,s]=AM[b.an],m=mesh('an'+b.an,f);m.scale.setScalar(s);const i=g.an.length;m.position.set((i%3-1)*1.1+.2,0,.3+(i/3|0)*.9);m.tx=m.position.x;m.tz=m.position.z;m.w=Math.random()*3;g.add(m);g.an.push(m)}const r=o.a.some(a=>Gm.aState(a)=='hazir'),h=o.a.some(a=>!a.e);setBub(g,r?b.prod:h?b.feed:'',r?'#fff27a':null,2.9)}
  if(b.k=='mach')setBub(g,o.d.length?o.d[0]:'','#fff27a',o.t=='degirmen'?4.8:3.1)}
 Gm.on('obj',(o,e)=>{if(e=='up'||e=='done'){const g=objs.get(o.id);if(g)g.sq=1}sync(o,e)});
@@ -117,7 +119,7 @@ export function init(cv){rr=new T.WebGLRenderer({canvas:cv,antialias:true,powerP
  drawFog();fog=new T.Mesh(new T.PlaneGeometry(100,100),new T.MeshBasicMaterial({map:fogT,transparent:true,depthTest:false,depthWrite:false}));fog.rotation.x=-Math.PI/2;fog.renderOrder=99;scene.add(fog);
  trees=genTrees();Gm.setTrees(trees);setTheme(Gm.S.theme);setHero();
  {X.setQ(X.MD);goose=new T.Mesh(X.bake(X.kaz()),vm);goose.castShadow=true;goose.scale.setScalar(.62);goose.position.set(-3,0,3.8);goose.userData.f='kaz';goose.t=[-3,3.8];goose.w=3;scene.add(goose)}
- Gm.S.vis.forEach(v=>addVis(v,1));resize();addEventListener('resize',resize);input(cv)}
+ Gm.S.vis.forEach(v=>addVis(v,1));Gm.S.kutu.forEach(k=>addKutu(k));resize();addEventListener('resize',resize);input(cv)}
 function resize(){W=innerWidth;H=innerHeight;rr.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();view.td=Math.min(view.td,maxD())}
 
 // ---- kamera ve dokunma
@@ -128,7 +130,7 @@ export function focus(x,z,d,up=0){view.tx=x;view.tz=z+(up||0)*(d||view.td)*.075;
 export const maxD=()=>Math.min(168,160/(W/H));const clampV=()=>{view.td=Math.max(40,Math.min(maxD(),view.td));const ex=Math.max(0,49-view.td*.249*W/H),e0=view.td*.33,e1=view.td*.29;view.tx=Math.max(-ex,Math.min(ex,view.tx));view.tz=e0+e1>96?1:Math.max(-49+e0,Math.min(49-e1,view.tz))};export const zoom=()=>{view.td=view.td>105?80:maxD();clampV();view.go=1};
 function setCam(){cam.position.set(view.x,Math.sin(EL)*view.d,view.z+Math.cos(EL)*view.d);cam.lookAt(view.x,0,view.z);cam.updateMatrixWorld()}
 function pick(x,y){v2.set(x/W*2-1,1-y/H*2);ray.setFromCamera(v2,cam);let best=null,d=1e9;const t=(o,u)=>{const h=ray.intersectObject(o,true);for(const q of h)if(q.distance<d){d=q.distance;best={...u,ins:q.instanceId}}};
- for(const [,g] of vis)t(g,{v:g.userData.v});t(hero,{f:'hero'});t(goose,{f:'kaz'});for(const m of fixed)if(m.userData.f&&(m.userData.f!='tezgah'||m.visible))t(m,{f:m.userData.f});for(const [,g] of objs)t(g,{o:g.userData.o});for(const m of treeI){const h=ray.intersectObject(m,false);if(h.length&&h[0].distance<d){d=h[0].distance;best={tree:m.ix[h[0].instanceId]}}}
+ for(const [,g] of vis)t(g,{v:g.userData.v});for(const [id,g] of kutu)t(g,{kutu:id});t(hero,{f:'hero'});t(goose,{f:'kaz'});for(const m of fixed)if(m.userData.f&&(m.userData.f!='tezgah'||m.visible))t(m,{f:m.userData.f});for(const [,g] of objs)t(g,{o:g.userData.o});for(const m of treeI){const h=ray.intersectObject(m,false);if(h.length&&h[0].distance<d){d=h[0].distance;best={tree:m.ix[h[0].instanceId]}}}
  const [gx,gz]=toGround(x,y);if(!best||best.tree!=null){const o=objAt(gx,gz);if(o)best={o}}return{...best,x:gx,z:gz}}
 export const objAt=(x,z,m=0)=>Gm.S.objs.find(o=>{const f=Gm.footprint(o.t,o.x,o.z);return x>f.x0-m&&x<f.x1+m&&z>f.z0-m&&z<f.z1+m});
 export let place=null;
@@ -146,7 +148,7 @@ function input(cv){const P=new Map();let moved=0,sx,sy,grab,pd,lp,mode;
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('wheel',e=>{e.preventDefault();view.td*=1+Math.sign(e.deltaY)*.08;clampV()},{passive:false})}
 const gm=new T.MeshBasicMaterial({color:'#5cc41f',transparent:true,opacity:.55,depthTest:false});
 export function startPlace(t,o){endPlace();const b=B[t];let x,z;if(o){x=o.x;z=o.z;const g=objs.get(o.id);if(g)g.visible=false}else{const pref={kumes:[-8,0],firin:[6,1]}[t],cx=Math.round(view.x/1.2-b.w/2),cz=Math.round(view.z/1.2-b.h/2);let bd=1e9;if(pref&&Gm.fits(t,...pref))[x,z]=pref;else for(let i=-34;i<34;i++)for(let j=-34;j<9;j++){const d=(i-cx)**2+(j-cz)**2;if(d<bd&&Gm.fits(t,i,j)){bd=d;x=i;z=j}}if(x==null){x=cx;z=cz}}
- const g=new T.Group(),m=objMesh(t);if(b.k=='tree')m.add(mesh('fidan',X.fidan));const q=new T.Mesh(new T.PlaneGeometry(b.w*1.2,b.h*1.2),gm);q.rotation.x=-Math.PI/2;q.position.y=.05;q.renderOrder=98;g.add(q,m);m.position.y=.35;g.m=m;scene.add(g);place={t,o,g,x,z};movePlace(x,z);const [a,c]=Gm.center({t,x,z});focus(a,c,Math.min(view.td,104),1);return place}
+ const g=new T.Group(),m=objMesh(t);if(b.k=='tree')m.add(b.inf?mesh(t,ICN[t]):mesh('fidan',X.fidan));if(ETKI[t]&&AYAR.etki.acik){const e=AYAR.etki.menzil*2,r=new T.Mesh(new T.PlaneGeometry(b.w*1.2+e,b.h*1.2+e),new T.MeshBasicMaterial({color:'#ffe27a',transparent:true,opacity:.34,depthTest:false}));r.rotation.x=-Math.PI/2;r.position.y=.04;r.renderOrder=97;g.add(r)}const q=new T.Mesh(new T.PlaneGeometry(b.w*1.2,b.h*1.2),gm);q.rotation.x=-Math.PI/2;q.position.y=.05;q.renderOrder=98;g.add(q,m);m.position.y=.35;g.m=m;scene.add(g);place={t,o,g,x,z};movePlace(x,z);const [a,c]=Gm.center({t,x,z});focus(a,c,Math.min(view.td,104),1);return place}
 function movePlace(x,z){place.x=x;place.z=z;place.f=Gm.footprint(place.t,x,z);const [a,b]=Gm.center({t:place.t,x,z});place.g.position.set(a,0,b);place.ok=Gm.fits(place.t,x,z,place.o?.id);gm.color.set(place.ok?'#5cc41f':'#ee3b3b');Gm.emit('place',place)}
 export function endPlace(){if(!place)return;scene.remove(place.g);if(place.o){const g=objs.get(place.o.id);if(g)g.visible=true}place=null}
 let ptr;export function pointAt(o){if(!ptr){ptr=mesh('ok',()=>X.arrow());ptr.rotation.x=-.5;ptr.scale.setScalar(1.15);ptr.castShadow=false;scene.add(ptr)}ptr.o=o;ptr.visible=!!o}
@@ -161,6 +163,7 @@ export function frame(ms){const T0=ms/1000,dt=Math.min(.05,T0-last||.016);last=T
  for(const f of anim)f(T0);seaT.offset.set(T0*.012,Math.sin(T0*.35)*.04);
  if(grow){grow.k=Math.min(1,grow.k+dt*.75);drawFog();if(grow.k>=1)grow=null}
  pose(hero,T0,dt,4.6);for(const [,g] of vis){pose(g,T0,dt,3.4);if(g.bub)g.bub.position.y=2.9+Math.sin(T0*3)*.1}
+ for(const [,g] of kutu){if(g.y0>0){g.y0-=dt*14;if(g.y0<=0){g.y0=0;puff(g.k.x,g.k.z,'#ffe27a',10,.3)}}g.position.y=Math.max(0,g.y0);g.rotation.z=g.y0?0:Math.max(0,Math.sin(T0*2.2)-.8)*Math.sin(T0*40)*.4;if(g.bub)g.bub.position.y=1.9+Math.sin(T0*3)*.12}
  // kaz
  {const g=goose;g.w-=dt;const dx=g.t[0]-g.position.x,dz=g.t[1]-g.position.z,d=Math.hypot(dx,dz);if(d>.1){g.position.x+=dx/d*dt*1.1;g.position.z+=dz/d*dt*1.1;let a=Math.atan2(dx,dz)-g.rotation.y;g.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*dt*6;g.rotation.z=Math.sin(T0*11)*.09}else{g.rotation.z*=.9;if(g.w<0){g.w=2+Math.random()*5;g.t=[-3.5+Math.random()*3,1.2+Math.random()*5]}}}
  // kamyon

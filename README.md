@@ -10,7 +10,7 @@ Ege köyünde geçen, telefonda oynanan 3D çiftlik oyunu. Derleme gerekmez, dos
 
 ## Dosyalar
 
-- `js/data.js`: ürünler, süreler, fiyatlar, binalar, araziler, görevler. Denge ayarı buradan yapılır.
+- `js/data.js`: ürünler, süreler, fiyatlar, binalar, araziler, görevler. Denge ayarı buradan yapılır. Baştaki `AYAR` bloğunda kombo, sandık, seviye hediyesi ve komşuluk etkileri tek tek kapatılabilir (`acik:0`).
 - `js/game.js`: oyun kuralları ve kayıt.
 - `js/world.js`: 3D harita, kamera, dokunma, hayvanlar ve karakterler.
 - `js/models.js`: bütün 3D modeller (kodla çizilir).

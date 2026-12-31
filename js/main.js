@@ -4,12 +4,12 @@ Gm.load();U.build();
 try{W.init($('#cv'))}catch(e){$('#load').textContent='3D açılamadı. Tarayıcını güncelleyip yeniden dene.';throw e}
 Gm.tick();U.hud();U.initDrag();let playing=0,ls=0;
 Gm.on('tap',k=>{if(!playing)return;const S=Gm.S;if(U.busy()){return U.close()}
- if(k.v){sfx.tap();return U.openVis(k.v)}if(k.f=='hero'){sfx.pop();return U.openChar(0)}if(k.f=='kaz'){sfx.kaz();if(!Gm.tut())U.say([TIPS[Math.random()*TIPS.length|0]]);return}
+ if(k.kutu)return U.openBox(k.kutu);if(k.v){sfx.tap();return U.openVis(k.v)}if(k.f=='hero'){sfx.pop();return U.openChar(0)}if(k.f=='kaz'){sfx.kaz();if(!Gm.tut())U.say([TIPS[Math.random()*TIPS.length|0]]);return}
  if(k.f=='depo'){sfx.tap();return U.openDepot()}if(k.f=='pano'){sfx.tap();return U.openOrders()}if(k.f=='tezgah'){sfx.tap();return U.openStand()}if(k.f=='ev'){sfx.tap();return U.toast(S.farm||'Çiftlik evi','ev')}
  if(k.o){const b=B[k.o.t];return b.k=='plot'?U.openPlot(k.o):b.k=='pen'?U.openPen(k.o):b.k=='mach'?(sfx.tap(),U.openMach(k.o)):b.k=='tree'?U.openTree(k.o):U.tapDeco(k.o)}
  if(k.tree!=null&&!Gm.tut()){const t=Gm.TREES[k.tree];if(Gm.inside(t[0],t[1],-.2)){sfx.tap();return U.openCut(k.tree)}}
  if(!Gm.inside(k.x,k.z,0)){const z=ZONES.find(z=>!S.zones.includes(z.id)&&Math.hypot(z.x-k.x,z.z-k.z)<z.r);if(z&&!Gm.tut()){sfx.tap();U.openZone(z)}return}W.heroTo(k.x,k.z,0)});
-const TIPS=['Tohumun biterse altınla ekebilirsin. Buğday her zaman en ucuzu.','Bir şeyi taşımak için üstüne basılı tut.','Tahta, çivi ve ip hasattan çıkar. Onlarla depoyu büyüt.','Uyumadan önce uzun süren ekinleri ek, sabaha hazır olur.','Vıak! Pardon, bazen kendimi tutamıyorum.','Beğenmediğin siparişi sil, yenisi gelir.'];
+const TIPS=['Tohumun biterse altınla ekebilirsin. Buğday her zaman en ucuzu.','Bir şeyi taşımak için üstüne basılı tut.','Tahta, çivi ve ip hasattan çıkar. Onlarla depoyu büyüt.','Uyumadan önce uzun süren ekinleri ek, sabaha hazır olur.','Vıak! Pardon, bazen kendimi tutamıyorum.','Kuyunun yanındaki tarla daha hızlı büyür.','Kovanın yakınına çiçek koy, bal artsın.','Orağı durmadan gezdir, kombo yap, fazladan ürün kap.','Beğenmediğin siparişi sil, yenisi gelir.'];
 U.act.play=()=>{unlock();sfx.quest();$('#title').classList.add('go');setTimeout(()=>$('#title').remove(),600);$('#hud').hidden=$('#nav').hidden=false;playing=1;U.hud();if(!Gm.S.name)U.askName();W.view.d=165;W.focus(0,2,128)};
 document.querySelector('#quest').onclick=()=>{sfx.tap();const S=Gm.S;if(Gm.tut())return;U.toast(document.querySelector('#quest small').textContent,'yildiz')};$('#b-set').onclick=()=>{sfx.tap();U.openSet()};$('#b-zoom').onclick=()=>{sfx.pop();W.zoom()};$('#gift').onclick=()=>U.openDaily();$('#star').onclick=()=>{sfx.tap();U.toast('Sonraki seviyeye '+document.querySelector('.xp small').textContent,'yildiz')};
 $('#load').hidden=true;$('#title .play').hidden=false;
