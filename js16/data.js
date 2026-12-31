@@ -55,20 +55,22 @@ export const B={
  fener:{n:'Fener',k:'deco',w:1,h:1,lv:5,c:150,d:'Binalar %12 hızlı'}, kuyu:{n:'Kuyu',k:'deco',w:2,h:2,lv:3,c:260,d:'Tarlalar %20 hızlı'}, semsiye:{n:'Şemsiye',k:'deco',w:2,h:2,lv:7,c:350,d:'Süs'},
  cesme:{n:'Çeşme',k:'deco',w:3,h:3,lv:9,c:1500,d:'Hayvanlar %15 hızlı'}, heykel:{n:'Kaz heykeli',k:'deco',w:1,h:1,lv:8,b:15,d:'Paytak şerefine'}
 };
+// yeri değiştirilebilen ama satın alınmayan yapılar
+Object.assign(B,{y_ev:{n:'Çiftlik evi',k:'sabit',i:'ev',w:4.1,h:4.3},y_depo:{n:'Depo',k:'sabit',i:'ambar',w:3.2,h:3.2},y_pano:{n:'Sipariş panosu',k:'sabit',i:'siparis',w:1.9,h:.95},y_tezgah:{n:'Tezgâh',k:'sabit',i:'dukkan',w:2.1,h:1.1},y_paytak:{n:'Paytak\'ın evi',k:'sabit',i:'kazbuyuk',w:3.2,h:2}});
 for(const k in B)B[k].id=k;
 export const TABS=[['Bina',['firin','degirmen','mandira','mutfak','tatlici','dokuma']],['Hayvan',['kumes','ahir','agil','kecilik']],['Tarla',['tarla','kovan','elma_agaci','incir_agaci']],['Süs',['cicek','cit','testi','bank','servi','ztree','fener','kuyu','semsiye','heykel','cesme']]];
 
 export const ZONES=[
  {id:'base',x:0,z:-3.5,r:19.5},
- {id:'dogu',n:'Doğu çayırı',x:26.5,z:-2,r:9,lv:3,c:200},
+ {id:'dogu',n:'Doğu çayırı',x:33,z:-3,r:10,lv:3,c:200},
  {id:'sutun',n:'Antik sütunlar',x:15,z:-25,r:9,lv:5,c:600},
- {id:'bati',n:'Batı zeytinliği',x:-26.5,z:-2,r:9,lv:7,c:1300},
+ {id:'bati',n:'Batı zeytinliği',x:-33,z:-3,r:10,lv:7,c:1300},
  {id:'tepe',n:'Değirmen tepesi',x:-11,z:-27,r:9,lv:8,c:2000},
  {id:'koy',n:'Kuzey köyü',x:2,z:-39.5,r:9,lv:11,c:4500},
  {id:'deniz',n:'Koy ve iskele',x:0,z:23,r:8,soon:1}
 ];
 // Arazi sınırı: simetrik olmayan, bulutsu çizgi. Hem çizimde hem yerleştirme kuralında aynısı kullanılır.
-export const kenar=(z,a)=>{const s=z.x*.37+z.z*.61+z.r;return z.r*(1.02+.075*Math.sin(a*2+s)+.055*Math.sin(a*3-s*1.7)+.035*Math.sin(a*5+s*2.3)+.02*Math.sin(a*8-s))};
+export const kenar=(z,a)=>{const s=z.x*.37+z.z*.61+z.r;return z.r*(z.id=='base'?1+.32*Math.cos(a)**2+.07*Math.max(0,-Math.sin(a)):1)*(1.02+.075*Math.sin(a*2+s)+.055*Math.sin(a*3-s*1.7)+.035*Math.sin(a*5+s*2.3)+.02*Math.sin(a*8-s))};
 export const xpNeed=l=>Math.round(13*l**1.8+9);
 export const UPG=n=>({cap:n+25,need:Math.min(12,1+Math.round((n-25)/25))});
 

@@ -2,7 +2,7 @@ import {AYAR,ETKI,IT,B,ZONES,CROPS,QUESTS,TUT,NAMES,kenar,xpNeed,UPG,HAIR,HATS,S
 export let S;const KEY='gambafarm1';
 const L={};export const on=(e,f)=>(L[e]??=[]).push(f);export const emit=(e,...a)=>(L[e]||[]).forEach(f=>f(...a));
 export const now=()=>Date.now(),rnd=a=>a[Math.random()*a.length|0],M=6e4;
-const fresh=()=>({v:1,harita:2,name:'',farm:'',look:{hair:'uzun',hat:'hasir',sk:SKIN[1],hc:HAIRC[1],sh:SHIRT[0],pa:PANT[0]},coins:50,beads:20,xp:0,lvl:1,cap:50,inv:{yem:6},zones:['base'],cut:[],orders:[],truck:0,shop:Array(6).fill(0),vis:[],nv:0,q:{i:0,b:0,said:-1},st:{},kutu:[],ks:0,kb:0,gifts:[],boost:0,osb:0,theme:'e',snd:1,mus:1,nid:7,daily:{d:'',n:0},free:{},
+const fresh=()=>({v:1,harita:2,name:'',farm:'',look:{hair:'uzun',hat:'hasir',sk:SKIN[1],hc:HAIRC[1],sh:SHIRT[0],pa:PANT[0]},coins:50,beads:20,xp:0,lvl:1,cap:50,inv:{yem:6},zones:['base'],cut:[],orders:[],truck:0,shop:Array(6).fill(0),vis:[],nv:0,q:{i:0,b:0,said:-1},st:{},kutu:[],ks:0,kb:0,gifts:[],boost:0,osb:0,theme:'e',snd:1,mus:1,muz:1,nid:7,daily:{d:'',n:0},free:{},
  objs:[0,1,2,3,4,5].map(i=>({id:i+1,t:'tarla',x:(i%3)*2,z:2+(i/3|0)*2,c:'bugday',s:1,e:2}))});
 // ---- kayıt: ana oyun, iki güvenlik kopyası, 6 kayıt yeri. Hepsi ayrıca IndexedDB'ye aynalanır.
 export const valid=o=>!!o&&o.v===1&&Array.isArray(o.objs)&&o.objs.every(q=>q&&B[q.t])&&Number.isFinite(o.coins)&&Number.isFinite(o.lvl);
@@ -16,9 +16,9 @@ export async function recover(){ // ana kayıt yoksa ya da bozuksa kopyalardan d
  try{navigator.storage?.persist?.()}catch{}
  for(let i=0;i<SLOT;i++)if(!localStorage.getItem(skey(i))){const s=await Promise.race([iget(skey(i)),new Promise(r=>setTimeout(r,1500,null))]);if(s)try{localStorage.setItem(skey(i),s)}catch{}}
  if(rd(KEY))return'';for(const k of[KEY,KEY+'.b1',KEY+'.b2']){let o=k==KEY?null:rd(k);if(!o){const s=await Promise.race([iget(k),new Promise(r=>setTimeout(r,1500,null))]);try{o=JSON.parse(s);if(!valid(o))o=null}catch{o=null}}if(o){wr(KEY,o);return'geri'}}return''}
-export function load(){let r=rd(KEY);if(!r)try{const h=window.claude?.hot?.data?.S;if(valid(h))r=h}catch{}S=Object.assign(fresh(),r||{});if(S.harita!=2){S.harita=2;S.cut=[]}return S}
+export function load(){let r=rd(KEY);if(!r)try{const h=window.claude?.hot?.data?.S;if(valid(h))r=h}catch{}S=Object.assign(fresh(),r||{});if(S.harita!=3){S.harita=3;S.cut=[]}yerler();return S}
 let oyunda=0;export const basla=()=>{oyunda=1};let dirty=0,no=0,lb=0;export let lastSave=0;export const touch=()=>{dirty=1};
-export function save(f){if(no||(!dirty&&!f)||!S)return;dirty=0;if(oyunda)S.zaman=now();if(now()-lb>18e4){lb=now();const p=rd(KEY);if(p){const q=rd(KEY+'.b1');if(q)wr(KEY+'.b2',q);wr(KEY+'.b1',p)}}if(wr(KEY,S)){lastSave=now();bozuk=0}else if(!bozuk++)emit('kayitsiz')}
+export function save(f){if(no||(!dirty&&!f)||!S)return;dirty=0;let ok=0;if(oyunda)S.zaman=now();if(now()-lb>18e4){lb=now();const p=rd(KEY);if(p){const q=rd(KEY+'.b1');if(q)wr(KEY+'.b2',q);wr(KEY+'.b1',p)}}if(wr(KEY,S)){lastSave=now();bozuk=0;ok=1}else if(!bozuk++)emit('kayitsiz');return ok}
 export const slots=()=>Array.from({length:SLOT},(_,i)=>rd(skey(i))),copies=()=>[rd(KEY+'.b1'),rd(KEY+'.b2'),rd(KEY+'.eski')];
 export const slotSave=i=>{if(oyunda)S.zaman=now();const ok=wr(skey(i),S);save(1);return ok};
 const go=o=>{save(1);wr(KEY+'.eski',S);wr(KEY,o);no=1;const git=()=>location.reload();Promise.race([son,new Promise(r=>setTimeout(r,1500))]).then(git,git)};
@@ -53,31 +53,45 @@ export const K={n:0,t:0,c:''};
 function komb(id){if(!AYAR.kombo.acik||tut())return;K.n++;K.t=now()+AYAR.kombo.sure;K.c=id;emit('kombo',K.n)}
 function kombEnd(){const n=K.n,a=AYAR.kombo,b=Math.min(a.enCok,n/a.adim|0,Math.max(0,room()));K.n=0;if(b&&K.c){add(K.c,b);xp(b*2)}emit('kombo',0,n,b,K.c)}
 // ---- sürpriz sandık
-function sandik(){const a=AYAR.sandik;if(!a.acik||tut())return;S.ks++;if(S.kutu.length>=a.yerde)return;if(Math.random()<a.sans||S.ks>=a.garanti){S.ks=0;const k={id:S.nid++,x:-3.6+Math.random()*2,z:3.4+Math.random()*2.6};S.kutu.push(k);touch();emit('kutu',k)}}
-export function openKutu(id){const k=S.kutu.find(q=>q.id==id);if(!k)return null;S.kutu=S.kutu.filter(q=>q!=k);S.kb++;const a=AYAR.sandik;let r;if(Math.random()<a.buyuk||S.kb>=a.buyukGaranti){S.kb=0;r={big:1,coins:150+S.lvl*60,beads:8}}else{const u=Math.random();r=u<.5?{coins:15+S.lvl*12}:u<.75?{mat:2}:u<.92?{beads:2}:{boost:5}}if(r.coins)S.coins+=r.coins;if(r.beads)S.beads+=r.beads;if(r.mat)mats.forEach(m=>S.inv[m]=has(m)+r.mat);if(r.boost)S.boost=Math.max(now(),S.boost)+r.boost*M;touch();emit('hud');emit('kutu',k,'del');return r}
+function sandik(){const a=AYAR.sandik;if(!a.acik||tut())return;S.ks++;if(S.kutu.filter(k=>!k.h).length>=a.yerde)return;if(Math.random()<a.sans||S.ks>=a.garanti){S.ks=0;const k={id:S.nid++,x:-3.6+Math.random()*2,z:3.4+Math.random()*2.6};S.kutu.push(k);touch();emit('kutu',k)}}
+export function openKutu(id){const k=S.kutu.find(q=>q.id==id);if(!k)return null;S.kutu=S.kutu.filter(q=>q!=k);if(k.h){const z=ZONES.find(q=>q.id==k.h),r={big:1,hz:1,coins:Math.round((120+z.c*.3)/10)*10,beads:3+(z.lv/4|0),mat:2};S.coins+=r.coins;S.beads+=r.beads;mats.forEach(m=>S.inv[m]=has(m)+r.mat);touch();emit('hud');emit('kutu',k,'del');return r}S.kb++;const a=AYAR.sandik;let r;if(Math.random()<a.buyuk||S.kb>=a.buyukGaranti){S.kb=0;r={big:1,coins:150+S.lvl*60,beads:8}}else{const u=Math.random();r=u<.5?{coins:15+S.lvl*12}:u<.75?{mat:2}:u<.92?{beads:2}:{boost:5}}if(r.coins)S.coins+=r.coins;if(r.beads)S.beads+=r.beads;if(r.mat)mats.forEach(m=>S.inv[m]=has(m)+r.mat);if(r.boost)S.boost=Math.max(now(),S.boost)+r.boost*M;touch();emit('hud');emit('kutu',k,'del');return r}
 // ---- seviye hediyesi: üçünden biri
 function gift3(){const c=rnd(CROPS.filter(c=>IT[c].lv<=S.lvl)),h=[['altin',S.lvl*45],['boncuk',4],['mat',2],['tohum',10,c]];if(!tut())h.push(['bereket',AYAR.hediye.bereketDk],['siparis',AYAR.hediye.siparis]);return h.sort(()=>Math.random()-.5).slice(0,3)}
 export function takeGift(i){const g=S.gifts.shift();if(!g)return;const h=g.o[i];if(h){const [k,n,c]=h;if(k=='altin')S.coins+=n;if(k=='boncuk')S.beads+=n;if(k=='mat')mats.forEach(m=>S.inv[m]=has(m)+n);if(k=='tohum')S.inv[c]=has(c)+n;if(k=='bereket')S.boost=Math.max(now(),S.boost)+n*M;if(k=='siparis')S.osb+=n}touch();emit('hud')}
 
 // ---- arazi
-export const C=1.2,footprint=(t,x,z)=>{const b=B[t];return{x0:x*C,z0:z*C,x1:(x+b.w)*C,z1:(z+b.h)*C}};
-export const center=o=>{const b=B[o.t];return[(o.x+b.w/2)*C,(o.z+b.h/2)*C]};
-export const FIX=[{x0:-3.7,z0:-4.9,x1:1.2,z1:.2},{x0:3.5,z0:-3.6,x1:7.3,z1:.2},{x0:-6,z0:6.9,x1:-3.7,z1:8},{x0:-1.2,z0:8.1,x1:1.3,z1:9.4},{x0:-9.2,z0:-6.4,x1:-5.8,z1:-4.6},{x0:-13.5,z0:-30,x1:-8.5,z1:-25.3},{x0:13,z0:-28.5,x1:18,z1:-23.5},{x0:-2.8,z0:-43.6,x1:2.8,z1:-38.4}];
+export const C=1.2,footprint=(t,x,z)=>{const b=B[t];if(b.k=='sabit'){const f=FIX0[SI[t.slice(2)]];return{x0:f.x0+x*C,x1:f.x1+x*C,z0:f.z0+z*C,z1:f.z1+z*C}}return{x0:x*C,z0:z*C,x1:(x+b.w)*C,z1:(z+b.h)*C}};
+export const center=o=>{const b=B[o.t];if(b.k=='sabit'){const f=footprint(o.t,o.x,o.z);return[(f.x0+f.x1)/2,(f.z0+f.z1)/2]}return[(o.x+b.w/2)*C,(o.z+b.h/2)*C]};
+// ilk dördü (ev, depo, pano, tezgâh) taşınabilir; S.yer kaydırmayı kare olarak tutar
+const SB=['ev','depo','pano','tezgah','paytak'],SI={ev:0,depo:1,pano:2,tezgah:3,paytak:8};export const sabit=k=>({id:k,t:'y_'+k,x:S.yer[k]?.[0]||0,z:S.yer[k]?.[1]||0});
+export const yerler=()=>{S.yer??={};for(const k of SB){const o=sabit(k);FIX[SI[k]]=footprint(o.t,o.x,o.z)}
+ // Paytak'ın evi ilk kez geliyor: yeri doluysa en yakın boşluğa kurulur
+ if(!S.yer.paytak){let b=null,bd=1e9;for(let i=-14;i<26;i++)for(let j=-14;j<6;j++){const d=i*i+j*j;if(d<bd&&fits('y_paytak',i,j)){bd=d;b=[i,j]}}if(b){S.yer.paytak=b;const o=sabit('paytak');FIX[8]=footprint(o.t,...b)}}};
+const FIX0=[{x0:-3.7,z0:-4.9,x1:1.2,z1:.2},{x0:3.5,z0:-3.6,x1:7.3,z1:.2},{x0:-6,z0:6.9,x1:-3.7,z1:8},{x0:-1.2,z0:8.1,x1:1.3,z1:9.4},{x0:-9.2,z0:-6.4,x1:-5.8,z1:-4.6},{x0:-13.5,z0:-30,x1:-8.5,z1:-25.3},{x0:13,z0:-28.5,x1:18,z1:-23.5},{x0:-2.8,z0:-43.6,x1:2.8,z1:-38.4},{x0:-9.7,z0:2.2,x1:-5.9,z1:4.6}];
 // yapıların altına denk gelen ağaçlar gizlenir (harita değişince eski çiftlikler bozulmasın)
-export const fitTrees=()=>S.objs.forEach(o=>{const f=footprint(o.t,o.x,o.z);TREES.forEach((q,i)=>{if(q[0]>f.x0-.5&&q[0]<f.x1+.5&&q[1]>f.z0-.5&&q[1]<f.z1+.5&&!S.cut.includes(i)){S.cut.push(i);emit('cut',i,1)}})});
+export const FIX=FIX0.map(f=>({...f}));
+export const fitTrees=()=>[...S.objs,...SB.map(sabit)].forEach(o=>{const f=footprint(o.t,o.x,o.z);TREES.forEach((q,i)=>{if(q[0]>f.x0-.5&&q[0]<f.x1+.5&&q[1]>f.z0-.5&&q[1]<f.z1+.5&&!S.cut.includes(i)){S.cut.push(i);emit('cut',i,1)}})});
 export let TREES=[];export const setTrees=t=>TREES=t;
-export const inside=(x,z,m=.1)=>ZONES.some(c=>S.zones.includes(c.id)&&Math.hypot(x-c.x,z-c.z)<kenar(c,Math.atan2(z-c.z,x-c.x))-m)&&z<10;
-export function fits(t,x,z,ign){const f=footprint(t,x,z);for(const [a,b] of[[f.x0,f.z0],[f.x1,f.z0],[f.x0,f.z1],[f.x1,f.z1],[(f.x0+f.x1)/2,(f.z0+f.z1)/2]])if(!inside(a,b))return false;
- const hit=g=>f.x0<g.x1-.02&&f.x1>g.x0+.02&&f.z0<g.z1-.02&&f.z1>g.z0+.02;if(FIX.some(hit))return false;if(S.objs.some(o=>o.id!=ign&&hit(footprint(o.t,o.x,o.z))))return false;return true}
+// yeni arazi ile çiftliğin arası da açılır
+export const kopru=z=>{const dx=-z.x,dz=-3.5-z.z,L=Math.hypot(dx,dz),t=Math.max(0,(L-14)/L);return[z.x+dx*t,z.z+dz*t]};
+export const koprude=(z,x,y,m=0)=>{const [a,b]=kopru(z),dx=a-z.x,dy=b-z.z,t=Math.max(0,Math.min(1,((x-z.x)*dx+(y-z.z)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(z.x+dx*t-x,z.z+dy*t-y)<z.r*.9+m};
+// açılan her arazide bir kez çıkan hazine
+export function hazine(z,yeni){S.hz??={};if(S.hz[z.id])return;S.hz[z.id]=1;let p=[z.x,z.z];const dolu=(x,y)=>S.objs.some(o=>{const f=footprint(o.t,o.x,o.z);return x>f.x0-.9&&x<f.x1+.9&&y>f.z0-.9&&y<f.z1+.9})||FIX.some(f=>x>f.x0-1&&x<f.x1+1&&y>f.z0-1&&y<f.z1+1);for(let r=0;r<z.r;r+=.8){let ok=0;for(let a=0;a<10&&!ok;a++){const q=a*.628+1.57,x=z.x+Math.cos(q)*r,y=z.z+Math.sin(q)*r;if(!dolu(x,y)&&y<10){p=[x,y];ok=1}}if(ok)break}
+ TREES.forEach((q,i)=>{if(Math.hypot(q[0]-p[0],q[1]-p[1])<2.2&&!S.cut.includes(i)){S.cut.push(i);emit('cut',i,1)}});const k={id:S.nid++,x:p[0],z:p[1],h:z.id};S.kutu.push(k);touch();emit('kutu',k);if(yeni)emit('hazine',k)}
+export const inside=(x,z,m=.1)=>z<10.9&&ZONES.some(c=>c.id!='base'&&S.zones.includes(c.id)&&koprude(c,x,z,-m))||ZONES.some(c=>S.zones.includes(c.id)&&Math.hypot(x-c.x,z-c.z)<kenar(c,Math.atan2(z-c.z,x-c.x))-m)&&z<10.9;
+// kamyon yolunun üstüne bina kurulmaz
+let YOL=[];export const setYol=y=>YOL=y;export const yolda=(t,x,z)=>{const f=footprint(t,x,z),m=.55;return YOL.some(p=>p[0]>f.x0-m&&p[0]<f.x1+m&&p[1]>f.z0-m&&p[1]<f.z1+m)};
+export function fits(t,x,z,ign){const f=footprint(t,x,z);if(yolda(t,x,z))return false;for(const [a,b] of[[f.x0,f.z0],[f.x1,f.z0],[f.x0,f.z1],[f.x1,f.z1],[(f.x0+f.x1)/2,(f.z0+f.z1)/2]])if(!inside(a,b))return false;
+ const hit=g=>f.x0<g.x1-.02&&f.x1>g.x0+.02&&f.z0<g.z1-.02&&f.z1>g.z0+.02;if(FIX.some((g,i)=>t!='y_'+SB.find(k=>SI[k]==i)&&hit(g)))return false;if(S.objs.some(o=>o.id!=ign&&hit(footprint(o.t,o.x,o.z))))return false;return true}
 export const count=t=>S.objs.filter(o=>o.t==t).length;
 export const cost=t=>{const q=QUESTS[S.q.i];if(q&&q.free==t&&!count(t))return 0;const b=B[t];return b.k=='plot'?b.c+Math.max(0,count(t)-6)*10:b.k=='deco'||b.k=='tree'?b.c:b.c};
 export function canBuild(t){const b=B[t];if(S.lvl<b.lv)return'Seviye '+b.lv;if(b.max&&count(t)>=b.max(S.lvl))return'Sınır doldu';return''}
 export function build(t,x,z){const b=B[t],c=cost(t);if(canBuild(t)||!fits(t,x,z))return null;if(b.b){if(S.beads<b.b)return null;beads(-b.b)}else{if(S.coins<c)return null;coins(-c)}
  const o={id:S.nid++,t,x,z};if(b.k=='pen')o.a=Array.from({length:t=='kumes'?3:1},()=>({e:0}));if(b.k=='mach'){o.n=2;o.q=[];o.d=[]}if(b.k=='tree'){o.s=now();o.e=now()+b.t*M;if(!b.inf)o.l=b.life}
  S.objs.push(o);fitTrees();emit('obj',o,'new');xp(b.k=='deco'?1:b.k=='plot'?2:6);stat('b:'+t);return o}
-export const move=(o,x,z)=>{if(!fits(o.t,x,z,o.id))return false;o.x=x;o.z=z;fitTrees();touch();emit('obj',o,'move');return true};
+export const move=(o,x,z)=>{if(!fits(o.t,x,z,o.id))return false;if(B[o.t].k=='sabit'){S.yer={...S.yer,[o.id]:[x,z]};yerler();fitTrees();touch();emit('yer',o.id);return true}o.x=x;o.z=z;fitTrees();touch();emit('obj',o,'move');return true};
 export const remove=o=>{S.objs=S.objs.filter(q=>q!=o);touch();emit('obj',o,'del')};
-export function buyZone(z){if(S.lvl<z.lv||S.coins<z.c||S.zones.includes(z.id))return false;coins(-z.c);S.zones.push(z.id);emit('zone',z);xp(10+z.lv*3);stat('z');return true}
+export function buyZone(z){if(S.lvl<z.lv||S.coins<z.c||S.zones.includes(z.id))return false;coins(-z.c);S.zones.push(z.id);emit('zone',z);xp(10+z.lv*3);stat('z');hazine(z,1);return true}
 export const cutCost=8;export function cutTree(i){if(S.coins<cutCost||S.cut.includes(i)||room()<1)return false;coins(-cutCost);S.cut.push(i);if(Math.random()<.45){add('tahta',1);emit('drop','tahta')}emit('cut',i);xp(1);return true}
 
 // ---- tarla, hayvan, ağaç
