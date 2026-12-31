@@ -16,7 +16,7 @@ export async function recover(){ // ana kayıt yoksa ya da bozuksa kopyalardan d
  try{navigator.storage?.persist?.()}catch{}
  for(let i=0;i<SLOT;i++)if(!localStorage.getItem(skey(i))){const s=await Promise.race([iget(skey(i)),new Promise(r=>setTimeout(r,1500,null))]);if(s)try{localStorage.setItem(skey(i),s)}catch{}}
  if(rd(KEY))return'';for(const k of[KEY,KEY+'.b1',KEY+'.b2']){let o=k==KEY?null:rd(k);if(!o){const s=await Promise.race([iget(k),new Promise(r=>setTimeout(r,1500,null))]);try{o=JSON.parse(s);if(!valid(o))o=null}catch{o=null}}if(o){wr(KEY,o);return'geri'}}return''}
-export function load(){let r=rd(KEY);if(!r)try{const h=window.claude?.hot?.data?.S;if(valid(h))r=h}catch{}S=Object.assign(fresh(),r||{});if(S.harita!=3){S.harita=3;S.cut=[]}yerler();return S}
+export function load(){let r=rd(KEY);if(!r)try{const h=window.claude?.hot?.data?.S;if(valid(h))r=h}catch{}S=Object.assign(fresh(),r||{});if(S.harita!=3){S.harita=3;S.cut=[]}yerler();olcekle();return S}
 let oyunda=0;export const basla=()=>{oyunda=1};let dirty=0,no=0,lb=0;export let lastSave=0;export const touch=()=>{dirty=1};
 export function save(f){if(no||(!dirty&&!f)||!S)return;dirty=0;let ok=0;if(oyunda)S.zaman=now();if(now()-lb>18e4){lb=now();const p=rd(KEY);if(p){const q=rd(KEY+'.b1');if(q)wr(KEY+'.b2',q);wr(KEY+'.b1',p)}}if(wr(KEY,S)){lastSave=now();bozuk=0;ok=1}else if(!bozuk++)emit('kayitsiz');return ok}
 export const slots=()=>Array.from({length:SLOT},(_,i)=>rd(skey(i))),copies=()=>[rd(KEY+'.b1'),rd(KEY+'.b2'),rd(KEY+'.eski')];
@@ -67,7 +67,9 @@ const SB=['ev','depo','pano','tezgah','paytak'],SI={ev:0,depo:1,pano:2,tezgah:3,
 export const yerler=()=>{S.yer??={};for(const k of SB){const o=sabit(k);FIX[SI[k]]=footprint(o.t,o.x,o.z)}
  // Paytak'ın evi ilk kez geliyor: yeri doluysa en yakın boşluğa kurulur
  if(!S.yer.paytak){let b=null,bd=1e9;for(let i=-14;i<26;i++)for(let j=-14;j<6;j++){const d=i*i+j*j;if(d<bd&&fits('y_paytak',i,j)){bd=d;b=[i,j]}}if(b){S.yer.paytak=b;const o=sabit('paytak');FIX[8]=footprint(o.t,...b)}}};
-const FIX0=[{x0:-3.7,z0:-4.9,x1:1.2,z1:.2},{x0:3.5,z0:-3.6,x1:7.3,z1:.2},{x0:-6,z0:6.9,x1:-3.7,z1:8},{x0:-1.2,z0:8.1,x1:1.3,z1:9.4},{x0:-9.2,z0:-6.4,x1:-5.8,z1:-4.6},{x0:-13.5,z0:-30,x1:-8.5,z1:-25.3},{x0:13,z0:-28.5,x1:18,z1:-23.5},{x0:-2.8,z0:-43.6,x1:2.8,z1:-38.4},{x0:-9.7,z0:2.2,x1:-5.9,z1:4.6}];
+// boyutlar değişti: eski çiftlikte üst üste gelen varsa bir kez en yakın boşluğa kaydırılır
+export function olcekle(){if(S.olcek)return;S.olcek=1;const yak=(t,x,z,id)=>{let b=null,bd=1e9;for(let i=-14;i<15;i++)for(let j=-14;j<15;j++){const d=i*i+j*j;if(d<bd&&fits(t,x+i,z+j,id)){bd=d;b=[x+i,z+j]}}return b},it=l=>l.forEach(o=>{if(fits(o.t,o.x,o.z,o.id))return;const b=yak(o.t,o.x,o.z,o.id);if(b)[o.x,o.z]=b});it(S.objs.filter(o=>B[o.t].k=='deco'));for(const k of SB){const o=sabit(k);if(fits(o.t,o.x,o.z))continue;const b=yak(o.t,o.x,o.z);if(b){S.yer={...S.yer,[k]:b};yerler()}}it(S.objs)}
+const FIX0=[{x0:-3.9,z0:-5.3,x1:1.4,z1:.2},{x0:3.1,z0:-4.72,x1:8,z1:.2},{x0:-6,z0:6.9,x1:-3.7,z1:8},{x0:-1.6,z0:7.8,x1:1.7,z1:9.5},{x0:-10.2,z0:-6.7,x1:-4.8,z1:-4},{x0:-13.5,z0:-30,x1:-8.5,z1:-25.3},{x0:13,z0:-28.5,x1:18,z1:-23.5},{x0:-2.8,z0:-43.6,x1:2.8,z1:-38.4},{x0:-9.5,z0:2.35,x1:-6.1,z1:4.45}];
 // yapıların altına denk gelen ağaçlar gizlenir (harita değişince eski çiftlikler bozulmasın)
 export const FIX=FIX0.map(f=>({...f}));
 export const fitTrees=()=>[...S.objs,...SB.map(sabit)].forEach(o=>{const f=footprint(o.t,o.x,o.z);TREES.forEach((q,i)=>{if(q[0]>f.x0-.5&&q[0]<f.x1+.5&&q[1]>f.z0-.5&&q[1]<f.z1+.5&&!S.cut.includes(i)){S.cut.push(i);emit('cut',i,1)}})});
@@ -80,7 +82,7 @@ export function hazine(z,yeni){S.hz??={};if(S.hz[z.id])return;S.hz[z.id]=1;let p
  TREES.forEach((q,i)=>{if(Math.hypot(q[0]-p[0],q[1]-p[1])<2.2&&!S.cut.includes(i)){S.cut.push(i);emit('cut',i,1)}});const k={id:S.nid++,x:p[0],z:p[1],h:z.id};S.kutu.push(k);touch();emit('kutu',k);if(yeni)emit('hazine',k)}
 export const inside=(x,z,m=.1)=>z<10.9&&ZONES.some(c=>c.id!='base'&&S.zones.includes(c.id)&&koprude(c,x,z,-m))||ZONES.some(c=>S.zones.includes(c.id)&&Math.hypot(x-c.x,z-c.z)<kenar(c,Math.atan2(z-c.z,x-c.x))-m)&&z<10.9;
 // kamyon yolunun üstüne bina kurulmaz
-let YOL=[];export const setYol=y=>YOL=y;export const yolda=(t,x,z)=>{const f=footprint(t,x,z),m=.55;return YOL.some(p=>p[0]>f.x0-m&&p[0]<f.x1+m&&p[1]>f.z0-m&&p[1]<f.z1+m)};
+let YOL=[];export const setYol=y=>YOL=y;export const yolda=(t,x,z)=>{const f=footprint(t,x,z),m=1.6;return YOL.some(p=>p[0]>f.x0-m&&p[0]<f.x1+m&&p[1]>f.z0-m&&p[1]<f.z1+m)};
 export function fits(t,x,z,ign){const f=footprint(t,x,z);if(yolda(t,x,z))return false;for(const [a,b] of[[f.x0,f.z0],[f.x1,f.z0],[f.x0,f.z1],[f.x1,f.z1],[(f.x0+f.x1)/2,(f.z0+f.z1)/2]])if(!inside(a,b))return false;
  const hit=g=>f.x0<g.x1-.02&&f.x1>g.x0+.02&&f.z0<g.z1-.02&&f.z1>g.z0+.02;if(FIX.some((g,i)=>t!='y_'+SB.find(k=>SI[k]==i)&&hit(g)))return false;if(S.objs.some(o=>o.id!=ign&&hit(footprint(o.t,o.x,o.z))))return false;return true}
 export const count=t=>S.objs.filter(o=>o.t==t).length;
