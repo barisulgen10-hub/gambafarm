@@ -10,12 +10,12 @@ Ege köyünde geçen, telefonda oynanan 3D çiftlik oyunu. Derleme gerekmez, dos
 
 ## Dosyalar
 
-- `js23/data.js`: ürünler, süreler, fiyatlar, binalar, araziler, görevler. Denge ayarı buradan yapılır. Baştaki `AYAR` bloğunda kombo, sandık, seviye hediyesi ve komşuluk etkileri tek tek kapatılabilir (`acik:0`).
-- `js23/game.js`: oyun kuralları ve kayıt.
-- `js23/world.js`: 3D harita, kamera, dokunma, hayvanlar ve karakterler.
-- `js23/models.js`: yedek 3D modeller. Asıl modeller `assets/m/veri-23.json` içinde.
-- `js23/ui.js`, `css/oyun-23.css`, `css/tema-23.css`: menüler ve görünüm.
-- `js23/sound.js`, `assets/sesler-23.json`: oyun, hayvan ve doğa sesleri.
+- `js24/data.js`: ürünler, süreler, fiyatlar, binalar, araziler, görevler. Denge ayarı buradan yapılır. Baştaki `AYAR` bloğunda kombo, sandık, seviye hediyesi ve komşuluk etkileri tek tek kapatılabilir (`acik:0`).
+- `js24/game.js`: oyun kuralları ve kayıt.
+- `js24/world.js`: 3D harita, kamera, dokunma, hayvanlar ve karakterler.
+- `js24/models.js`: yedek 3D modeller. Asıl modeller `assets/m/veri-24.json` içinde.
+- `js24/ui.js`, `css/oyun-24.css`, `css/tema-24.css`: menüler ve görünüm.
+- `js24/sound.js`, `assets/sesler-24.json`: oyun, hayvan ve doğa sesleri.
 
 ## Kayıt
 

@@ -1,10 +1,10 @@
 // GAMBA FARM: bütün oyun verileri. Süreler dakika cinsindendir. Denge ayarı için burası yeterli.
 export const IT={
- bugday:{n:'Buğday',k:'crop',lv:1,t:2,p:4,xp:1}, misir:{n:'Mısır',k:'crop',lv:2,t:5,p:7,xp:1},
- havuc:{n:'Havuç',k:'crop',lv:4,t:10,p:10,xp:2}, domates:{n:'Domates',k:'crop',lv:5,t:15,p:13,xp:2},
- pancar:{n:'Pancar',k:'crop',lv:6,t:20,p:15,xp:3}, zeytin:{n:'Zeytin',k:'crop',lv:7,t:30,p:19,xp:3},
- cilek:{n:'Çilek',k:'crop',lv:9,t:45,p:24,xp:4}, pamuk:{n:'Pamuk',k:'crop',lv:11,t:60,p:28,xp:5}, biber:{n:'Biber',k:'crop',lv:12,t:90,p:36,xp:6},
- lavanta:{n:'Lavanta',k:'crop',lv:3,t:480,p:85,xp:14}, karpuz:{n:'Karpuz',k:'crop',lv:5,t:180,p:55,xp:9},
+ bugday:{n:'Buğday',k:'crop',lv:1,t:.75,p:4,xp:1}, misir:{n:'Mısır',k:'crop',lv:2,t:2,p:7,xp:1},
+ havuc:{n:'Havuç',k:'crop',lv:4,t:4,p:10,xp:2}, domates:{n:'Domates',k:'crop',lv:5,t:6,p:13,xp:2},
+ pancar:{n:'Pancar',k:'crop',lv:6,t:8,p:15,xp:3}, zeytin:{n:'Zeytin',k:'crop',lv:7,t:12,p:19,xp:3},
+ cilek:{n:'Çilek',k:'crop',lv:9,t:18,p:24,xp:4}, pamuk:{n:'Pamuk',k:'crop',lv:11,t:24,p:28,xp:5}, biber:{n:'Biber',k:'crop',lv:12,t:36,p:36,xp:6},
+ lavanta:{n:'Lavanta',k:'crop',lv:3,t:180,p:85,xp:14}, karpuz:{n:'Karpuz',k:'crop',lv:5,t:60,p:55,xp:9},
  elma:{n:'Elma',k:'fruit',lv:6,p:22,xp:4}, incir:{n:'İncir',k:'fruit',lv:10,p:34,xp:6},
  bal:{n:'Bal',k:'fruit',lv:4,p:42,xp:6},
  yumurta:{n:'Yumurta',k:'anim',lv:1,p:18,xp:3}, sut:{n:'Süt',k:'anim',lv:5,p:34,xp:5}, yun:{n:'Yün',k:'anim',lv:10,p:62,xp:8}, kecisutu:{n:'Keçi sütü',k:'anim',lv:12,p:70,xp:9},

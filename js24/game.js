@@ -16,7 +16,7 @@ export async function recover(){ // ana kayıt yoksa ya da bozuksa kopyalardan d
  try{navigator.storage?.persist?.()}catch{}
  for(let i=0;i<SLOT;i++)if(!localStorage.getItem(skey(i))){const s=await Promise.race([iget(skey(i)),new Promise(r=>setTimeout(r,1500,null))]);if(s)try{localStorage.setItem(skey(i),s)}catch{}}
  if(rd(KEY))return'';for(const k of[KEY,KEY+'.b1',KEY+'.b2']){let o=k==KEY?null:rd(k);if(!o){const s=await Promise.race([iget(k),new Promise(r=>setTimeout(r,1500,null))]);try{o=JSON.parse(s);if(!valid(o))o=null}catch{o=null}}if(o){wr(KEY,o);return'geri'}}return''}
-export function load(){let r=rd(KEY);if(!r)try{const h=window.claude?.hot?.data?.S;if(valid(h))r=h}catch{}S=Object.assign(fresh(),r||{});if(S.harita!=3){S.harita=3;S.cut=[]}yerler();olcekle();return S}
+export function load(){let r=rd(KEY);if(!r)try{const h=window.claude?.hot?.data?.S;if(valid(h))r=h}catch{}S=Object.assign(fresh(),r||{});if(S.harita!=3){S.harita=3;S.cut=[]}yerler();olcekle();for(const o of S.objs)if(o.c&&o.s>9&&IT[o.c]&&o.e-o.s>IT[o.c].t*M)o.e=o.s+IT[o.c].t*M;return S}
 let oyunda=0;export const basla=()=>{oyunda=1};let dirty=0,no=0,lb=0;export let lastSave=0;export const touch=()=>{dirty=1};
 export function save(f){if(no||(!dirty&&!f)||!S)return;dirty=0;let ok=0;if(oyunda)S.zaman=now();if(now()-lb>18e4){lb=now();const p=rd(KEY);if(p){const q=rd(KEY+'.b1');if(q)wr(KEY+'.b2',q);wr(KEY+'.b1',p)}}if(wr(KEY,S)){lastSave=now();bozuk=0;ok=1}else if(!bozuk++)emit('kayitsiz');return ok}
 export const slots=()=>Array.from({length:SLOT},(_,i)=>rd(skey(i))),copies=()=>[rd(KEY+'.b1'),rd(KEY+'.b2'),rd(KEY+'.eski')];
@@ -119,7 +119,7 @@ export const matCost=()=>mats.reduce((a,m)=>a+Math.max(0,UPG(S.cap).need-has(m))
 export function fillMats(){const c=matCost(),u=UPG(S.cap).need;if(!c||S.beads<c)return false;beads(-c);mats.forEach(m=>{if(has(m)<u)S.inv[m]=u});return upgrade()}
 
 // ---- sipariş
-const makeable=()=>Object.values(IT).filter(i=>S.lvl>=i.lv&&(!(i.t>120&&i.k=='crop')||has(i.id)>3)&&i.k!='mat'&&i.k!='feed'&&(i.k=='crop'||(i.m?count(i.m):S.objs.some(o=>B[o.t].prod==i.id))));
+const makeable=()=>Object.values(IT).filter(i=>S.lvl>=i.lv&&(!(i.t>48&&i.k=='crop')||has(i.id)>3)&&i.k!='mat'&&i.k!='feed'&&(i.k=='crop'||(i.m?count(i.m):S.objs.some(o=>B[o.t].prod==i.id))));
 export function newOrder(){const l=makeable(),o={who:rnd(NAMES),in:{}};const n=Math.min(l.length,1+(Math.random()*Math.min(3,1+S.lvl/3)|0));while(Object.keys(o.in).length<n){const top=Math.random()<.65?l.slice().sort((a,b)=>b.lv-a.lv).slice(0,7):l,i=rnd(top);o.in[i.id]??=i.k=='crop'?2+(Math.random()*(3+S.lvl/3)|0):1+(Math.random()*Math.min(3,1+S.lvl/5)|0)}
  let v=0;for(const k in o.in)v+=IT[k].p*o.in[k];o.c=Math.round(v*(1.2+Math.random()*.35))+3;o.x=Math.max(2,Math.round(v*.17)+1);return o}
 export function fillOrders(){const n=Math.min(6,2+(S.lvl/2|0));if(!S.orders.length&&S.lvl<3&&!S.st.o)S.orders=[{who:'Ayşe Teyze',in:{ekmek:1,bugday:2},c:45,x:8}];if(tut())return;while(S.orders.length<n)S.orders.push(newOrder());S.orders.forEach((o,i)=>{if(o.w&&now()>=o.w)S.orders[i]=newOrder()})}

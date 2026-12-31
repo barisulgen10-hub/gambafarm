@@ -3,7 +3,7 @@ import * as Gm from './game.js';
 import {B,ZONES,IT,ETKI,AYAR,kenar} from './data.js';
 const {T,TH,G,at,box,cyl,sph,ico,mat,M}=X;
 // ---- hazır 3D modeller (Blender'dan, gölgesi içine işlenmiş). Yüklenemezse eski çizim kullanılır.
-let LIB=null,LB;export async function yukle(){try{const d=await fetch('assets/m/veri-23.json').then(r=>r.json()),t=atob(d.b.join('')),u=new Uint8Array(t.length);for(let i=0;i<u.length;i++)u[i]=t.charCodeAt(i);LB=u.buffer;LIB=d.j}catch(e){LIB=null}}
+let LIB=null,LB;export async function yukle(){try{const d=await fetch('assets/m/veri-24.json').then(r=>r.json()),t=atob(d.b.join('')),u=new Uint8Array(t.length);for(let i=0;i<u.length;i++)u[i]=t.charCodeAt(i);LB=u.buffer;LIB=d.j}catch(e){LIB=null}}
 const AD={ev:{b:'ev'},ev2:{b:'ev'},ambar:{b:'ambar',a:'ahir',c:'depo'},barn2:{b:'depo',a:'ahir',c:'depo'},barn3:{b:'ahir',a:'depo',c:'ambar'},pano:'siparis',tezgah:'dukkan',kamyon:'kamyonb',paytak:'paytakev',mb:'dg',mbl:'dgb',tr0:{b:'tr0'},tr1:{b:'tr1'},tr2:{b:'tr2'},elma_agacir:'elma_agaci',elma_agacig:'elma_agaci0',incir_agacir:'incir_agaci',incir_agacig:'incir_agaci0',antavuk:'tavuk',aninek:'inek',ankoyun:'koyun',ankeci:'keci'};
 const BOY={ev:1.12,ambar:1.12,tezgah:1.12,kovan:1.1,kaz:1.12,tr2:1.05,elma_agacir:1.1,elma_agacig:1.1,incir_agacir:1.1,incir_agacig:1.1,cicek:1.15,soil:1};
 function hazir(k,f){let n=AD[k]??k;if(typeof n=='object')n=n[th.h];const d=LIB?.[n];if(!d)return null;
